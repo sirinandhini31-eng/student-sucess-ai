@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>AscentIQ | Student success analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;6..144,500;6..144,600;6..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202a28;
+      --muted: #687572;
+      --line: #e4e9e5;
+      --canvas: #ffffff;
+      --paper: #fff;
+      --green: #156c58;
+      --green-dark: #104e43;
+      --mint: #e4f2ec;
+      --lime: #d9ef9e;
+      --amber: #a85a17;
+      --amber-bg: #fff1dc;
+      --red: #a53b36;
+      --red-bg: #fce9e6;
+      --blue: #456c91;
+      --blue-bg: #e8f0f7;
+      --radius: 9px;
+      font-family: "Google Sans Flex", "Google Sans", "Product Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow-x: clip; background: var(--canvas); color: var(--ink); font-size: 16px; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9bcdbd; outline-offset: 2px; }
+    .app { min-height: 100vh; }
+    .sidebar { width: 238px; position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line); z-index: 5; }
+    .brand { height: 76px; display: flex; align-items: center; gap: 11px; padding: 0 22px; border-bottom: 1px solid var(--line); }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px 10px 10px 3px; background: var(--green); color: white; font-size: 15px; font-weight: 700; }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .workspace-label { padding: 23px 22px 9px; color: #87928e; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .nav { padding: 0 12px; display: grid; gap: 4px; }
+    .nav-button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #5f6c68; text-align: left; cursor: pointer; }
+    .nav-button:hover { background: #f0f5f1; color: var(--ink); }
+    .nav-button.active { background: var(--mint); color: var(--green-dark); font-weight: 600; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .nav-count { margin-left: auto; min-width: 22px; padding: 2px 6px; border-radius: 20px; background: #f0ded6; color: #8d4f3f; font-size: 11px; text-align: center; }
+    .sidebar-bottom { margin-top: auto; padding: 16px; border-top: 1px solid var(--line); }
+    .campus-switch { display: flex; align-items: center; gap: 9px; padding: 9px 7px 14px; }
+    .campus-icon { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: var(--green); background: var(--mint); font-weight: 700; }
+    .campus-title { font-size: 12px; font-weight: 600; }
+    .campus-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .profile { display: flex; align-items: center; gap: 9px; padding: 11px 7px 0; border-top: 1px solid var(--line); }
+    .avatar { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: #f2dec5; color: #714b23; font-size: 11px; font-weight: 700; }
+    .profile-name { font-size: 12px; font-weight: 600; }
+    .profile-role { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .main { min-height: 100vh; margin-left: 238px; }
+    .topbar { position: sticky; top: 0; z-index: 4; height: 67px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .breadcrumbs { color: var(--muted); font-size: 12px; }
+    .breadcrumbs strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .assistant-trigger { min-height: 35px; padding: 0 11px; border: 1px solid #a9c9ba; border-radius: 7px; background: #edf6f0; color: var(--green-dark); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .assistant-trigger:hover { background: #e2f0e6; }
+    .term-pill { display: flex; align-items: center; gap: 8px; padding: 8px 11px; background: white; border: 1px solid var(--line); border-radius: 7px; color: #4f5e59; font-size: 12px; }
+    .term-dot { width: 7px; height: 7px; border-radius: 50%; background: #47956e; }
+    .icon-button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; background: white; cursor: pointer; font-size: 15px; }
+    .icon-button:hover { background: #f2f6f2; }
+    .content { max-width: 1450px; padding: 31px 34px 50px; margin: 0 auto; }
+    .page { display: none; animation: arrive .24s ease-out; }
+    .page.active { display: block; }
+    @keyframes arrive { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 5px 0 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
+    .page-description { margin-top: 7px; color: var(--muted); font-size: 13px; }
+    .heading-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #33413d; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .button:hover { background: #f6f8f5; }
+    .button.primary { color: white; background: var(--green); border-color: var(--green); }
+    .button.primary:hover { background: var(--green-dark); }
+    .button.small { min-height: 30px; padding: 0 9px; font-size: 11px; }
+    .button.danger { color: var(--red); }
+    .button:disabled { opacity: .55; cursor: default; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 16px; }
+    .kpi { min-height: 118px; position: relative; padding: 17px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+    .kpi-label { color: var(--muted); font-size: 12px; }
+    .kpi-value { margin-top: 13px; font-size: 29px; font-weight: 600; letter-spacing: 0; line-height: 1; }
+    .kpi-note { margin-top: 10px; color: #71807b; font-size: 11px; }
+    .kpi-note .up { color: var(--green); font-weight: 600; }
+    .kpi-mark { position: absolute; top: 17px; right: 17px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #eef5ee; color: var(--green); font-weight: 700; }
+    .kpi.warn .kpi-mark { color: var(--amber); background: var(--amber-bg); }
+    .kpi.blue .kpi-mark { color: var(--blue); background: var(--blue-bg); }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .85fr); gap: 14px; margin-bottom: 14px; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+    .panel-header { min-height: 57px; padding: 14px 17px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid #edf0ed; }
+    .panel-title { font-size: 13px; font-weight: 600; }
+    .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .panel-body { padding: 16px 17px; }
+    .chart-legend { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 10px; }
+    .legend-key { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .legend-dot.soft { background: #bdd9cd; }
+    .trend-chart { width: 100%; height: 184px; overflow: visible; }
+    .grid-line { stroke: #e9eeea; stroke-width: 1; }
+    .chart-line { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-area { fill: url(#areaFill); }
+    .chart-point { fill: white; stroke: var(--green); stroke-width: 2; }
+    .axis-label { fill: #86918d; font-size: 10px; font-family: inherit; }
+    .risk-row { display: grid; grid-template-columns: 86px 1fr 28px; gap: 9px; align-items: center; margin: 16px 0 18px; font-size: 11px; }
+    .risk-label { color: #596661; }
+    .risk-track { height: 8px; border-radius: 8px; background: #f0f2ef; overflow: hidden; }
+    .risk-fill { height: 100%; border-radius: inherit; }
+    .risk-fill.high { background: #c96855; }
+    .risk-fill.watch { background: #e1a04b; }
+    .risk-fill.low { background: #73a88a; }
+    .risk-number { text-align: right; color: #55625d; font-weight: 600; }
+    .risk-count-button { padding: 3px 5px; border: 0; border-radius: 4px; background: transparent; font: inherit; cursor: pointer; }
+    .risk-count-button:hover { background: #eef4ef; color: var(--green-dark); }
+    .risk-summary { display: flex; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid #edf0ed; color: var(--muted); font-size: 10px; }
+    .insight-banner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 17px; background: #eef5e6; border: 1px solid #e2ebd5; border-radius: var(--radius); margin-bottom: 14px; }
+    .insight-copy { display: flex; align-items: flex-start; gap: 11px; }
+    .insight-spark { width: 27px; height: 27px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; background: #dcecbf; color: #496724; font-weight: 700; }
+    .insight-title { font-size: 12px; font-weight: 600; }
+    .insight-text { margin-top: 4px; color: #61705b; font-size: 11px; line-height: 1.45; }
+    .section-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 23px 0 11px; }
+    .section-row h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .text-button { border: 0; padding: 4px 0; color: var(--green); background: transparent; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .segment-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .segment { min-height: 91px; padding: 13px; background: white; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+    .segment:hover { border-color: #9cbcae; transform: translateY(-1px); }
+    .segment-name { color: #58645f; font-size: 11px; line-height: 1.35; }
+    .segment-count { margin-top: 9px; font-size: 22px; font-weight: 600; }
+    .segment-hint { margin-left: 5px; color: #85908b; font-size: 10px; }
+    .table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; }
+    .search-wrap { min-width: 200px; flex: 1; position: relative; }
+    .search-wrap span { position: absolute; left: 10px; top: 9px; color: #77847f; }
+    .control { height: 35px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: white; color: #42514b; font-size: 11px; }
+    .search-input { width: 100%; padding-left: 31px; }
+    .student-table-wrap { overflow-x: auto; }
+    .student-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    .student-table th { height: 37px; padding: 0 12px; color: #77837e; background: #fafbfa; border-top: 1px solid #edf0ed; border-bottom: 1px solid #edf0ed; font-size: 10px; font-weight: 600; }
+    .student-table td { height: 51px; padding: 0 12px; border-bottom: 1px solid #f0f2ef; font-size: 11px; }
+    .student-table tr:last-child td { border-bottom: 0; }
+    .student-row { cursor: pointer; }
+    .student-row:hover td { background: #f7faf7; }
+    .student-cell { display: flex; align-items: center; gap: 9px; }
+    .student-initial { width: 27px; height: 27px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: #e7efe9; color: #3f6854; font-size: 9px; font-weight: 700; }
+    .student-name { font-weight: 600; color: #2e3a36; }
+    .student-id { margin-top: 2px; color: #85908b; font-size: 9px; }
+    .score-cell { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+    .score-mini { width: 38px; height: 5px; background: #edf0ed; border-radius: 6px; overflow: hidden; }
+    .score-mini i { display: block; height: 100%; background: #55a07a; border-radius: inherit; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+    .badge.high { background: var(--red-bg); color: var(--red); }
+    .badge.watch { background: var(--amber-bg); color: var(--amber); }
+    .badge.good { background: var(--mint); color: var(--green); }
+    .badge.neutral { background: #f0f2ef; color: #63706b; }
+    .table-footer { padding: 10px 14px; border-top: 1px solid #edf0ed; color: var(--muted); font-size: 10px; }
+    .table-empty { padding: 36px 20px; color: var(--muted); text-align: center; }
+    .data-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .data-health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 16px; margin-bottom: 13px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+    .health-item { padding-right: 12px; border-right: 1px solid var(--line); }
+    .health-item:last-child { padding-right: 0; border-right: 0; }
+    .health-label { color: var(--muted); font-size: 10px; }
+    .health-value { margin-top: 6px; font-size: 17px; font-weight: 600; }
+    .health-note { margin-top: 3px; color: #78847f; font-size: 10px; }
+    .source-card { padding: 17px; background: white; border: 1px solid var(--line); border-radius: var(--radius); }
+    .source-top { display: flex; align-items: center; justify-content: space-between; }
+    .source-symbol { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: #edf4ef; color: var(--green); font-size: 14px; font-weight: 700; }
+    .source-title { margin-top: 14px; font-size: 13px; font-weight: 600; }
+    .source-description { min-height: 31px; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .source-meta { display: flex; justify-content: space-between; padding-top: 12px; margin-top: 12px; border-top: 1px solid #edf0ed; color: #687570; font-size: 10px; }
+    .connected { color: var(--green); font-weight: 600; }
+    .status-pill { padding: 4px 7px; border-radius: 20px; background: var(--mint); color: var(--green); font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .import-box { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; margin-top: 14px; background: #edf4ef; border: 1px dashed #b4c9bb; border-radius: var(--radius); }
+    .import-box strong { font-size: 12px; }
+    .import-box p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .formula { margin-top: 15px; padding: 18px; background: white; border: 1px solid var(--line); border-radius: var(--radius); }
+    .formula h2 { margin: 0; font-size: 14px; }
+    .formula p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .weights { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .weight-chip { padding: 7px 9px; background: #f2f6f2; border-radius: 6px; color: #4b5a54; font-size: 10px; }
+    .queue-list { display: grid; gap: 9px; }
+    .queue-item { display: grid; grid-template-columns: minmax(180px, 1.25fr) minmax(190px, 1fr) 105px 138px; align-items: center; gap: 15px; padding: 13px 15px; background: white; border: 1px solid var(--line); border-radius: 8px; }
+    .queue-reason { color: #62706a; font-size: 10px; line-height: 1.45; }
+    .queue-status { color: #687570; font-size: 10px; }
+    .queue-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .empty-state { padding: 48px 20px; background: white; border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); text-align: center; }
+    .source-note { margin: 15px 0 0; color: #818c87; font-size: 10px; line-height: 1.5; }
+    .overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(28,39,35,.38); }
+    .overlay.open { display: flex; }
+    .dialog { width: min(660px, 100%); max-height: min(86vh, 820px); overflow: auto; background: white; border-radius: 11px; box-shadow: 0 20px 60px rgba(25,40,33,.2); animation: arrive .18s ease-out; }
+    .dialog-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 19px 21px; background: white; border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .dialog-header p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-content { padding: 18px 21px 21px; }
+    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; background: #f6f8f6; border-radius: 8px; }
+    .detail-score { font-size: 27px; font-weight: 600; }
+    .detail-score small { color: var(--muted); font-size: 11px; font-weight: 400; }
+    .detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 14px 0; }
+    .detail-stat { padding: 11px; border: 1px solid var(--line); border-radius: 7px; }
+    .detail-stat span { display: block; color: var(--muted); font-size: 10px; }
+    .detail-stat strong { display: block; margin-top: 6px; font-size: 15px; }
+    .dialog-section-title { margin: 19px 0 11px; font-size: 12px; font-weight: 600; }
+    .driver { display: grid; grid-template-columns: 122px 1fr 42px; align-items: center; gap: 10px; margin: 11px 0; color: #596660; font-size: 10px; }
+    .driver-track { height: 7px; border-radius: 9px; background: #edf1ed; overflow: hidden; }
+    .driver-track i { display: block; height: 100%; background: #5d9b78; border-radius: inherit; }
+    .driver-value { text-align: right; color: #44534d; font-weight: 600; }
+    .reason-list { display: grid; gap: 7px; }
+    .reason { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; background: #fff8ed; border-radius: 6px; color: #6b543a; font-size: 10px; line-height: 1.4; }
+    .reason.good-reason { background: #eef6ef; color: #44654f; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; margin-top: 17px; border-top: 1px solid var(--line); }
+    .assistant-backdrop { position: fixed; inset: 0; z-index: 8; display: none; background: rgba(28,39,35,.22); }
+    .assistant-backdrop.open { display: block; }
+    .assistant-panel { position: fixed; inset: 0 0 0 auto; z-index: 9; width: min(430px, 100vw); display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line); box-shadow: -12px 0 34px rgba(30,50,40,.12); clip-path: inset(0 0 0 100%); visibility: hidden; transition: clip-path .22s ease, visibility .22s step-end; }
+    .assistant-panel.open { clip-path: inset(0); visibility: visible; transition: clip-path .22s ease; }
+    .assistant-head { padding: 17px 18px 14px; border-bottom: 1px solid var(--line); }
+    .assistant-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .assistant-heading { font-size: 15px; font-weight: 600; }
+    .assistant-caption { margin-top: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .assistant-local-note { padding: 9px 10px; margin-top: 12px; border-radius: 6px; background: #f1f6ef; color: #53644f; font-size: 10px; line-height: 1.45; }
+    .assistant-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px 4px; }
+    .assistant-suggestion { min-height: 29px; padding: 0 9px; border: 1px solid var(--line); border-radius: 18px; background: #fff; color: #52615a; font-size: 10px; cursor: pointer; }
+    .assistant-suggestion:hover { border-color: #9bbba9; background: #f5faf6; }
+    .assistant-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; padding: 14px 16px; }
+    .assistant-message { max-width: 94%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfa; color: #47554f; font-size: 11px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .assistant-message.user { align-self: flex-end; background: var(--mint); border-color: #d1e6d9; color: #264e40; }
+    .assistant-message strong { color: var(--ink); }
+    .assistant-draft { width: 100%; min-height: 112px; resize: vertical; padding: 10px; margin-top: 9px; border: 1px solid #d9e3dc; border-radius: 6px; background: #fff; color: #34423c; font-size: 11px; line-height: 1.5; }
+    .assistant-copy { min-height: 29px; margin-top: 7px; }
+    .assistant-composer { padding: 12px 15px 15px; border-top: 1px solid var(--line); background: white; }
+    .assistant-form { display: flex; align-items: flex-end; gap: 7px; }
+    .assistant-input { flex: 1; min-width: 0; min-height: 39px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; resize: vertical; font-size: 11px; }
+    .assistant-footnote { margin-top: 7px; color: #87918c; font-size: 9px; }
+    .feedback-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); gap: 14px; align-items: start; }
+    .feedback-form { padding: 19px; background: white; border: 1px solid var(--line); border-radius: var(--radius); }
+    .feedback-field { margin-bottom: 17px; }
+    .feedback-label { display: block; margin-bottom: 7px; color: #35443e; font-size: 12px; font-weight: 600; }
+    .feedback-help { display: block; margin-top: 5px; color: #78847f; font-size: 10px; line-height: 1.45; }
+    .feedback-select, .feedback-text { width: 100%; }
+    .feedback-text { min-height: 88px; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+    .rating-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .rating-option { position: relative; }
+    .rating-option input { position: absolute; opacity: 0; inset: 0; }
+    .rating-option span { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 7px; color: #5d6a65; font-size: 9px; text-align: center; cursor: pointer; }
+    .rating-option strong { font-size: 17px; }
+    .rating-option input:checked + span { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
+    .rating-option input:focus-visible + span { outline: 3px solid #9bcdbd; outline-offset: 2px; }
+    .topic-options { display: flex; flex-wrap: wrap; gap: 7px; }
+    .topic-option { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; color: #53615b; font-size: 10px; }
+    .feedback-consent { display: flex; align-items: flex-start; gap: 8px; color: #53615b; font-size: 10px; line-height: 1.45; }
+    .feedback-consent input { margin: 1px 0 0; accent-color: var(--green); }
+    .feedback-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .feedback-stat { padding: 12px; background: white; border: 1px solid var(--line); border-radius: 8px; }
+    .feedback-stat span { display: block; color: var(--muted); font-size: 9px; }
+    .feedback-stat strong { display: block; margin-top: 6px; font-size: 19px; }
+    .feedback-list { display: grid; gap: 8px; }
+    .feedback-item { padding: 12px; background: white; border: 1px solid var(--line); border-radius: 8px; }
+    .feedback-item-head { display: flex; justify-content: space-between; gap: 9px; }
+    .feedback-item-title { color: #34423c; font-size: 11px; font-weight: 600; }
+    .feedback-item-meta { margin-top: 4px; color: #7a8680; font-size: 9px; }
+    .feedback-item-comment { margin-top: 9px; color: #596760; font-size: 10px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .feedback-topics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .feedback-topic { padding: 3px 6px; border-radius: 12px; background: #f0f4f0; color: #58665f; font-size: 9px; }
+    .upload-drop { padding: 18px; margin-top: 14px; border: 1px dashed #a8c2b2; border-radius: var(--radius); background: #f7faf7; }
+    .upload-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .upload-title { font-size: 15px; font-weight: 600; }
+    .upload-copy { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .upload-stage { display: grid; gap: 10px; margin-top: 13px; }
+    .upload-file { padding: 13px; background: white; border: 1px solid var(--line); border-radius: 8px; }
+    .upload-file-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .upload-file-name { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 600; }
+    .upload-map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 11px; }
+    .upload-map-grid label { display: grid; gap: 4px; color: #5d6a65; font-size: 12px; }
+    .upload-map-grid select { width: 100%; }
+    .upload-preview { overflow-x: auto; margin-top: 10px; border: 1px solid #edf0ed; border-radius: 6px; }
+    .upload-preview table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+    .upload-preview th, .upload-preview td { padding: 7px 9px; border-bottom: 1px solid #edf0ed; text-align: left; }
+    .upload-preview th { background: #f8faf8; color: #62706a; }
+    .upload-outcome { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #f1f6ef; color: #4b6251; font-size: 13px; line-height: 1.45; }
+    .upload-outcome:empty { display: none; }
+    .upload-errors { color: #93453c; }
+    .upload-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .upload-file-remove { flex: 0 0 auto; }
+    .source-note code { overflow-wrap: anywhere; }
+    .role-controls { display: flex; align-items: center; gap: 7px; }
+    .role-controls select { max-width: 180px; }
+    .student-mode-note { padding: 11px 13px; margin-bottom: 14px; border: 1px solid #eadab4; border-radius: 7px; background: #fff8e9; color: #6a5736; font-size: 13px; line-height: 1.45; }
+    .self-profile { padding: 18px; background: white; border: 1px solid var(--line); border-radius: var(--radius); }
+    .self-profile-name { font-size: 21px; font-weight: 600; }
+    .self-profile-meta { margin-top: 5px; color: var(--muted); font-size: 14px; }
+    .self-domain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .self-domain { padding: 13px; border: 1px solid var(--line); border-radius: 7px; }
+    .self-domain span { display: block; color: var(--muted); font-size: 12px; }
+    .self-domain strong { display: block; margin-top: 6px; font-size: 17px; }
+    .self-action { padding: 15px; border-radius: 8px; background: #f0f6ed; color: #435b3f; font-size: 14px; line-height: 1.5; }
+    .faculty-only-nav[hidden], .student-only-nav[hidden] { display: none !important; }
+    [hidden] { display: none !important; }
+
+    body { font-size: 16px; }
+    .brand-sub, .campus-meta, .profile-role, .nav-count, .assistant-footnote, .source-note,
+    .health-label, .health-note, .source-meta, .source-description, .student-id, .table-footer,
+    .student-table th, .student-table td, .risk-row, .risk-summary, .risk-label, .risk-number,
+    .chart-legend, .axis-label, .segment-name, .segment-hint, .panel-subtitle, .kpi-note,
+    .kpi-label, .breadcrumbs, .eyebrow, .page-description, .assistant-caption, .assistant-local-note,
+    .assistant-suggestion, .assistant-message, .assistant-draft, .feedback-label, .feedback-help,
+    .feedback-item-title, .feedback-item-meta, .feedback-item-comment, .feedback-topic,
+    .feedback-consent, .topic-option, .driver, .reason, .queue-reason, .queue-status,
+    .weight-chip, .how-step, .dialog-header p, .dialog-section-title, .detail-stat span,
+    .segment-grid .segment-hint { font-size: 12px; }
+    .button, .control, .assistant-trigger, .term-pill, .nav-button, .panel-title,
+    .section-row h2, .source-title, .feedback-stat span, .feedback-stat strong,
+    .feedback-text, .assistant-input, .upload-map-grid label, .upload-preview table { font-size: 14px; }
+    .badge, .status-pill, .button.small { font-size: 12px; }
+    .student-name, .profile-name, .campus-title, .insight-title { font-size: 14px; }
+    .nav-button { min-height: 46px; }
+    .control { height: 39px; }
+    .student-table td { height: 55px; }
+    .how-list { display: grid; gap: 13px; counter-reset: steps; }
+    .how-step { display: grid; grid-template-columns: 27px 1fr; gap: 10px; color: #5f6c67; font-size: 11px; line-height: 1.55; }
+    .how-step::before { counter-increment: steps; content: counter(steps); width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: var(--mint); color: var(--green); font-weight: 700; }
+    .how-step strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 12px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; display: none; max-width: min(400px, calc(100vw - 36px)); padding: 12px 15px; border-radius: 8px; background: #243c34; color: white; box-shadow: 0 8px 25px rgba(0,0,0,.16); font-size: 12px; }
+    .toast.show { display: block; animation: arrive .2s ease-out; }
+    #csvInput { display: none; }
+    @media (max-width: 1080px) {
+      .content { padding-right: 23px; padding-left: 23px; }
+      .topbar { padding-right: 23px; padding-left: 23px; }
+      .segment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .queue-item { grid-template-columns: minmax(150px, 1fr) 1fr 95px; }
+      .queue-actions { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { width: 61px; }
+      .brand { height: 65px; justify-content: center; padding: 0; }
+      .brand-copy, .workspace-label, .nav-label, .nav-count, .sidebar-bottom .campus-copy, .profile-copy { display: none; }
+      .nav { padding: 12px 8px; }
+      .nav-button { justify-content: center; padding: 0; }
+      .nav-icon { font-size: 17px; }
+      .sidebar-bottom { padding: 8px 7px; }
+      .campus-switch, .profile { justify-content: center; padding: 10px 0; }
+      .main { margin-left: 61px; }
+      .topbar { height: 58px; padding: 0 15px; }
+      .content { padding: 22px 15px 36px; }
+      .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
+      h1 { font-size: 23px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .kpi { min-height: 108px; padding: 13px; }
+      .kpi-value { font-size: 25px; }
+      .kpi-mark { top: 12px; right: 12px; }
+      .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .queue-item { grid-template-columns: 1fr auto; gap: 8px; }
+      .queue-reason { grid-column: 1 / -1; grid-row: 2; }
+      .queue-status { grid-column: 1; }
+      .queue-actions { grid-column: 2; grid-row: 3; }
+      .term-pill { font-size: 0; padding: 9px; }
+      .term-pill .term-dot { margin: 0; }
+      .assistant-trigger { min-height: 33px; padding: 0 8px; font-size: 10px; }
+      .assistant-panel { width: min(430px, calc(100vw - 61px)); }
+      .feedback-layout { grid-template-columns: 1fr; }
+      .role-controls select { max-width: 112px; font-size: 12px; }
+      #studentIdentity { max-width: 130px; }
+      .self-domain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .breadcrumbs { font-size: 11px; }
+      .insight-banner { align-items: flex-start; }
+    }
+    @media (max-width: 470px) {
+      .breadcrumbs { display: none; }
+      .topbar { justify-content: flex-end; }
+      .top-actions { flex: 1; justify-content: flex-end; gap: 5px; }
+      .term-pill { display: none; }
+      .role-controls { gap: 4px; }
+      .role-controls select { max-width: 104px; height: 34px; padding: 0 5px; font-size: 11px; }
+      .assistant-trigger { max-width: 96px; overflow: hidden; padding: 0 7px; }
+      .data-grid { grid-template-columns: 1fr; }
+      .segment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .segment { padding: 11px; }
+      .heading-actions { width: 100%; }
+      .heading-actions .button { flex: 1; }
+      .detail-stats { grid-template-columns: repeat(2, 1fr); }
+      .chart-legend { gap: 7px; }
+      .panel-header { padding-right: 12px; padding-left: 12px; }
+      .panel-body { padding-right: 12px; padding-left: 12px; }
+      .import-box { align-items: flex-start; flex-direction: column; }
+      .search-wrap { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><div class="brand-mark">A</div><div class="brand-copy"><div class="brand-name">AscentIQ</div><div class="brand-sub">Student success platform</div></div></div>
+      <div class="workspace-label">Workspace</div>
+      <nav class="nav">
+        <button class="nav-button active faculty-only-nav" data-page="overview"><span class="nav-icon">◫</span><span class="nav-label">Overview</span></button>
+        <button class="nav-button faculty-only-nav" data-page="analytics"><span class="nav-icon">▥</span><span class="nav-label">Analytics</span></button>
+        <button class="nav-button faculty-only-nav" data-page="students"><span class="nav-icon">♙</span><span class="nav-label">Students</span></button>
+        <button class="nav-button faculty-only-nav" data-page="interventions"><span class="nav-icon">◎</span><span class="nav-label">Interventions</span><span class="nav-count" id="navRiskCount">0</span></button>
+        <button class="nav-button faculty-only-nav" data-page="data"><span class="nav-icon">▤</span><span class="nav-label">Data quality & uploads</span></button>
+        <button class="nav-button faculty-only-nav" data-page="feedback"><span class="nav-icon">♡</span><span class="nav-label">Feedback inbox</span><span class="nav-count" id="feedbackCount">0</span></button>
+        <button class="nav-button student-only-nav" data-page="self" hidden><span class="nav-icon">◉</span><span class="nav-label">My status</span></button>
+        <button class="nav-button student-only-nav" data-page="feedback" hidden><span class="nav-icon">♡</span><span class="nav-label">Share feedback</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="campus-switch"><div class="campus-icon">N</div><div class="campus-copy"><div class="campus-title">Northstar Institute</div><div class="campus-meta">Pune · Main campus</div></div></div>
+        <div class="profile"><div class="avatar">AM</div><div class="profile-copy"><div class="profile-name">Aarav Mehta</div><div class="profile-role">Campus administrator</div></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs">Northstar Institute <span aria-hidden="true">/</span> <strong id="breadcrumbTitle">Overview</strong></div>
+        <div class="top-actions">
+          <div class="term-pill"><span class="term-dot"></span> 2025–26 · Semester 2</div>
+          <div class="role-controls"><select class="control" id="roleMode" aria-label="Select demo role"><option value="faculty">Faculty demo</option><option value="student">Student demo</option></select><select class="control" id="studentIdentity" aria-label="Choose sample student" hidden></select></div>
+          <button class="assistant-trigger faculty-only-control" id="assistantOpen">✦ &nbsp; Ask AscentIQ</button>
+          <button class="icon-button faculty-only-control" id="helpButton" title="How to use AscentIQ" aria-label="How to use AscentIQ">?</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow">Monday, 16 February 2026 · Semester 2</div><h1>Student success overview</h1><div class="page-description">A unified view of academic progress, engagement and placement readiness.</div></div>
+            <div class="heading-actions"><button class="button" id="overviewHelp">ⓘ &nbsp; How to use</button><button class="button primary" id="overviewAction">View priority students <span aria-hidden="true">→</span></button></div>
+          </div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="insight-banner" id="insightBanner"></div>
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-header"><div><div class="panel-title">Student success score</div><div class="panel-subtitle">Illustrative trend · not computed from imported records</div></div><div class="chart-legend"><span class="legend-key"><i class="legend-dot"></i> Example trend</span><span class="legend-key"><i class="legend-dot soft"></i> Target 75</span></div></div>
+              <div class="panel-body">
+                <svg class="trend-chart" viewBox="0 0 620 184" role="img" aria-label="Student success score trend over six weeks">
+                  <defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#72ae8b" stop-opacity=".23"/><stop offset="1" stop-color="#72ae8b" stop-opacity="0"/></linearGradient></defs>
+                  <line class="grid-line" x1="42" y1="20" x2="610" y2="20"/><line class="grid-line" x1="42" y1="60" x2="610" y2="60"/><line class="grid-line" x1="42" y1="100" x2="610" y2="100"/><line class="grid-line" x1="42" y1="140" x2="610" y2="140"/>
+                  <text class="axis-label" x="7" y="24">85</text><text class="axis-label" x="7" y="64">75</text><text class="axis-label" x="7" y="104">65</text><text class="axis-label" x="7" y="144">55</text>
+                  <line x1="42" y1="60" x2="610" y2="60" stroke="#bdd9cd" stroke-dasharray="4 5"/>
+                  <path class="chart-area" d="M55 111 C92 106 111 101 151 98 S216 90 247 87 S314 83 343 74 S410 77 439 67 S506 64 535 56 S582 52 600 47 L600 150 L55 150Z"/>
+                  <path class="chart-line" d="M55 111 C92 106 111 101 151 98 S216 90 247 87 S314 83 343 74 S410 77 439 67 S506 64 535 56 S582 52 600 47"/>
+                  <circle class="chart-point" cx="55" cy="111" r="4"/><circle class="chart-point" cx="151" cy="98" r="4"/><circle class="chart-point" cx="247" cy="87" r="4"/><circle class="chart-point" cx="343" cy="74" r="4"/><circle class="chart-point" cx="439" cy="67" r="4"/><circle class="chart-point" cx="535" cy="56" r="4"/><circle class="chart-point" cx="600" cy="47" r="4"/>
+                  <text class="axis-label" x="47" y="173">Wk 1</text><text class="axis-label" x="144" y="173">Wk 2</text><text class="axis-label" x="240" y="173">Wk 3</text><text class="axis-label" x="336" y="173">Wk 4</text><text class="axis-label" x="432" y="173">Wk 5</text><text class="axis-label" x="528" y="173">Wk 6</text>
+                </svg>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><div class="panel-title">At-risk identification</div><div class="panel-subtitle">Separate early-warning views for academic and placement outcomes</div></div><button class="text-button" data-navigate="students">View all cases →</button></div>
+              <div class="panel-body" id="riskDistribution"></div>
+            </article>
+          </div>
+          <div class="section-row"><h2>Student segments</h2><button class="text-button" data-navigate="students">Explore all students →</button></div>
+          <div class="segment-grid" id="segmentGrid"></div>
+          <div class="section-row"><h2>Students needing attention</h2><button class="text-button" data-navigate="interventions">Open intervention queue →</button></div>
+          <div class="panel"><div class="table-toolbar"><span style="font-size:11px;color:var(--muted)">Highest priority based on success score and risk signals</span></div><div class="student-table-wrap"><table class="student-table"><thead><tr><th>STUDENT</th><th>PROGRAM</th><th>SUCCESS SCORE</th><th>ACADEMIC</th><th>PLACEMENT</th><th>KEY SIGNAL</th></tr></thead><tbody id="priorityTable"></tbody></table></div></div>
+          <p class="source-note">Illustrative prototype using sample student data. Risk indicators support staff review and are not a substitute for professional judgment.</p>
+        </section>
+
+        <section class="page" id="page-analytics">
+          <div class="page-heading"><div><div class="eyebrow">Faculty & administrator workspace</div><h1>Student analytics</h1><div class="page-description">Explore success scores, academic and placement risk, and cohort patterns to guide staff review.</div></div><div class="heading-actions"><label class="feedback-label" for="analyticsProgramFilter" style="margin:0">Program</label><select class="control" id="analyticsProgramFilter" aria-label="Filter analytics by program"><option value="all">All programs</option></select></div></div>
+          <div class="student-mode-note" style="margin-bottom:14px">Current-cohort snapshot based on loaded profiles. Historical trend comparisons are unavailable until dated snapshots are provided. Scores and flags are prototype rules for staff review, not predictions.</div>
+          <div class="kpi-grid" id="analyticsKpis"></div>
+          <div class="dashboard-grid">
+            <article class="panel"><div class="panel-header"><div><div class="panel-title">Student Success Score distribution</div><div class="panel-subtitle">Current cohort · select a band to inspect students</div></div></div><div class="panel-body" id="analyticsScoreBands"></div></article>
+            <article class="panel"><div class="panel-header"><div><div class="panel-title">At-risk identification</div><div class="panel-subtitle">Academic performance and placement outcomes shown separately</div></div></div><div class="panel-body" id="analyticsRiskFlags"></div></article>
+          </div>
+          <div class="section-row"><h2>Relevant cohort insights</h2><span class="source-note" style="margin:0">Counts use the selected program filter</span></div>
+          <div class="segment-grid" id="analyticsInsights"></div>
+          <div class="section-row"><h2>Priority students</h2><button class="text-button" data-navigate="students">Open full roster →</button></div>
+          <div class="panel"><div class="student-table-wrap"><table class="student-table"><thead><tr><th>STUDENT</th><th>PROGRAM</th><th>SUCCESS SCORE</th><th>ACADEMIC RISK</th><th>PLACEMENT RISK</th><th>KEY SIGNAL</th></tr></thead><tbody id="analyticsPriority"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-self">
+          <div class="page-heading"><div><div class="eyebrow">Student view · sample profile</div><h1>My success snapshot</h1><div class="page-description">Your indicators and support options in one place.</div></div><div class="heading-actions"><button class="button primary" data-navigate="feedback">Share feedback</button></div></div>
+          <div class="student-mode-note">Demo mode only: this role switch simulates a student view using sample data. It is not sign-in or access control and must not be used with real student records.</div>
+          <div id="selfServiceContent"></div>
+        </section>
+
+        <section class="page" id="page-students">
+          <div class="page-heading"><div><div class="eyebrow">Unified student view</div><h1>Student roster</h1><div class="page-description">Search, segment and inspect the indicators behind each student’s score.</div></div><div class="heading-actions"><button class="button" id="exportButton">↓ &nbsp; Export CSV</button></div></div>
+          <div class="panel">
+            <div class="table-toolbar">
+              <label class="search-wrap"><span>⌕</span><input class="control search-input" type="search" id="studentSearch" placeholder="Search name, ID or program" aria-label="Search students"></label>
+              <select class="control" id="riskFilter" aria-label="Filter by risk"><option value="all">All risk levels</option><option value="High risk">High risk</option><option value="Watch">Watch</option><option value="On track">On track</option><option value="Needs review">Needs review</option></select>
+              <select class="control" id="riskDimensionFilter" aria-label="Filter by risk dimension"><option value="all">All risk dimensions</option><option value="academic">Academic risk</option><option value="placement">Placement risk</option></select>
+              <select class="control" id="dimensionRiskFilter" aria-label="Filter by dimension risk level"><option value="all">All dimension levels</option><option value="High risk">High risk</option><option value="Watch">Watch</option><option value="On track">On track</option><option value="Needs review">Needs review</option></select>
+              <select class="control" id="scoreBandFilter" aria-label="Filter by success score band"><option value="all">All score bands</option><option value="0-54">0–54</option><option value="55-69">55–69</option><option value="70-84">70–84</option><option value="85-100">85–100</option></select>
+              <select class="control" id="segmentFilter" aria-label="Filter by segment"><option value="all">All segments</option></select>
+              <select class="control" id="sortFilter" aria-label="Sort students"><option value="score-asc">Lowest score first</option><option value="score-desc">Highest score first</option><option value="name-asc">Name A–Z</option></select>
+            </div>
+            <div class="student-table-wrap"><table class="student-table"><thead><tr><th>STUDENT</th><th>PROGRAM · YEAR</th><th>CGPA</th><th>ATTENDANCE</th><th>PLACEMENT</th><th>SUCCESS SCORE</th><th>ACADEMIC RISK</th><th>PLACEMENT RISK</th><th>SEGMENT</th></tr></thead><tbody id="studentTable"></tbody></table></div>
+            <div class="table-footer" id="tableCount"></div>
+          </div>
+          <p class="source-note">Select a student row to see score contributors, risk signals and a suggested next step. Use filters to build a targeted follow-up list.</p>
+        </section>
+
+        <section class="page" id="page-interventions">
+          <div class="page-heading"><div><div class="eyebrow">Faculty follow-up</div><h1>Intervention queue</h1><div class="page-description">Coordinate timely, documented support for students showing early warning signals.</div></div><div class="heading-actions"><button class="button" data-navigate="students">Browse roster</button></div></div>
+          <div class="kpi-grid" id="queueStats"></div>
+          <div class="section-row" style="margin-top:0"><h2>Priority follow-ups</h2><select class="control" id="queueFilter" aria-label="Filter queue"><option value="active">Active cases</option><option value="all">All cases</option><option value="resolved">Resolved</option></select></div>
+          <div class="queue-list" id="queueList"></div>
+          <p class="source-note">Queue updates are stored in this browser session only. In a production deployment, connect actions to the institution’s student-support case-management process.</p>
+        </section>
+
+        <section class="page" id="page-data">
+          <div class="page-heading"><div><div class="eyebrow">Local dataset · no live integrations</div><h1>Data quality</h1><div class="page-description">Check field coverage and freshness before interpreting scores. Imported data stays in this browser.</div></div><div class="heading-actions"><button class="button" id="syncButton">↻ &nbsp; Recheck data</button></div></div>
+          <div class="data-health" id="dataHealth" aria-live="polite"></div>
+          <div class="data-grid" id="sourceGrid"></div>
+          <div class="upload-drop" id="uploadDrop">
+            <div class="upload-row"><div><div class="upload-title">Import multiple source files</div><div class="upload-copy">Choose CSV exports from Academic, Attendance, LMS, Engagement, Placement, Skills, or Feedback. Files are processed locally. XLSX support will be added after a parser is bundled.</div></div><button class="button primary" id="importButton" type="button">↑ &nbsp; Choose CSV files</button><input type="file" id="csvInput" accept=".csv,text/csv" multiple></div>
+            <div class="upload-stage" id="uploadStage"></div>
+            <div class="upload-outcome" id="uploadOutcome" role="status" aria-live="polite"></div>
+            <div class="upload-actions" id="uploadActions" hidden><button class="button" id="cancelImport" type="button">Cancel</button><button class="button primary" id="confirmImport" type="button">Confirm import</button></div>
+          </div>
+          <div class="formula"><h2>Student Success Score</h2><p>A transparent 0–100 composite, designed for this prototype. Each component is normalized to 0–100 before applying its weight. The engagement component combines event participation, skills assessment and student feedback. The score is a prioritization aid, not a prediction of a student’s potential.</p><div class="weights"><span class="weight-chip">Academic performance · 40%</span><span class="weight-chip">Attendance · 20%</span><span class="weight-chip">LMS activity · 15%</span><span class="weight-chip">Engagement + skills + feedback · 10%</span><span class="weight-chip">Placement readiness · 15%</span></div><p style="margin-top:12px"><strong>Risk rules:</strong> High risk is flagged when score is below 52 or at least three risk signals are present. Watch is assigned below 70 or when any signal is present. Signals include CGPA below 6.5, two or more backlogs, attendance below 75%, LMS completion below 45%, or placement readiness below 45. Faculty should review context before acting.</p></div>
+          <p class="source-note">Required CSV columns: <code>id,name,program,year</code>. Optional indicator columns: <code>cgpa,attendance,lms,engagement,placement,skills,satisfaction,backlogs,updated_at</code>. Numeric fields use 0–100 percentages except CGPA (0–10), year, and backlogs. Missing indicators are shown as data-quality issues; imported rows are processed in this browser and are not uploaded.</p>
+        </section>
+
+        <section class="page" id="page-feedback">
+          <div class="page-heading"><div><div class="eyebrow">Student voice</div><h1>Student feedback</h1><div class="page-description">Collect student-reported wellbeing and support needs without turning feedback into a risk score.</div></div></div>
+          <div class="feedback-layout">
+            <form class="feedback-form" id="feedbackForm">
+              <div class="feedback-field"><label class="feedback-label" for="feedbackStudent">Link to a student record?</label><select class="control feedback-select" id="feedbackStudent"><option value="">Anonymous · not linked to a profile</option></select><span class="feedback-help">Anonymous feedback is not attached to a student. A linked response is visible to staff in this browser.</span></div>
+              <fieldset class="feedback-field" style="padding:0;border:0;margin-left:0;margin-right:0"><legend class="feedback-label">How are things going this term?</legend><div class="rating-options"><label class="rating-option"><input type="radio" name="feedbackRating" value="1" required><span><strong>1</strong>Not well</span></label><label class="rating-option"><input type="radio" name="feedbackRating" value="2"><span><strong>2</strong>A little hard</span></label><label class="rating-option"><input type="radio" name="feedbackRating" value="3"><span><strong>3</strong>Okay</span></label><label class="rating-option"><input type="radio" name="feedbackRating" value="4"><span><strong>4</strong>Going well</span></label><label class="rating-option"><input type="radio" name="feedbackRating" value="5"><span><strong>5</strong>Very well</span></label></div></fieldset>
+              <fieldset class="feedback-field" style="padding:0;border:0;margin-left:0;margin-right:0"><legend class="feedback-label">What would you like support with? <span style="font-weight:400;color:var(--muted)">(select any)</span></legend><div class="topic-options"><label class="topic-option"><input type="checkbox" name="feedbackTopic" value="Academics"> Academics</label><label class="topic-option"><input type="checkbox" name="feedbackTopic" value="Attendance"> Attendance</label><label class="topic-option"><input type="checkbox" name="feedbackTopic" value="Placement"> Placement</label><label class="topic-option"><input type="checkbox" name="feedbackTopic" value="Wellbeing"> Wellbeing</label><label class="topic-option"><input type="checkbox" name="feedbackTopic" value="Other"> Other</label></div></fieldset>
+              <div class="feedback-field"><label class="feedback-label" for="feedbackComment">Anything else you want us to know? <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea class="feedback-text" id="feedbackComment" maxlength="600" placeholder="Share only what you are comfortable sharing."></textarea></div>
+              <div class="feedback-field"><label class="feedback-consent"><input type="checkbox" id="feedbackContact"><span>I would like an advisor to contact me about this feedback. Available only when linked to my student record.</span></label></div>
+              <div class="feedback-help" style="margin:0 0 13px">Prototype privacy note: responses stay in this browser only. Linked feedback can be seen by anyone with access to this device. Do not enter sensitive personal or health information.</div>
+              <button class="button primary" type="submit">Submit feedback</button>
+            </form>
+            <div><div class="feedback-summary" id="feedbackSummary"></div><div class="section-row" style="margin-top:0"><h2>Recent responses</h2><button class="text-button" id="clearFeedback">Clear demo responses</button></div><div class="feedback-list" id="feedbackList"></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="overlay" id="modalOverlay" role="presentation"><section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog-header"><div><h2 id="dialogTitle"></h2><p id="dialogSubtitle"></p></div><button class="icon-button" id="closeDialog" aria-label="Close dialog">×</button></div><div class="dialog-content" id="dialogContent"></div></section></div>
+  <div class="assistant-backdrop" id="assistantBackdrop"></div>
+  <aside class="assistant-panel" id="assistantPanel" aria-label="AscentIQ local insights assistant" aria-hidden="true">
+    <div class="assistant-head"><div class="assistant-head-row"><div><div class="assistant-heading">AscentIQ Copilot</div><div class="assistant-caption">Ask about the student records currently loaded in this browser.</div></div><button class="icon-button" id="assistantClose" aria-label="Close assistant">×</button></div><div class="assistant-local-note">Local guided insights only. No AI model or API is connected; responses use the visible prototype rules and loaded data.</div></div>
+    <div class="assistant-suggestions"><button class="assistant-suggestion" data-prompt="Summarize cohort concerns">Cohort summary</button><button class="assistant-suggestion" data-prompt="Who has a placement readiness gap?">Placement gaps</button><button class="assistant-suggestion" data-prompt="Who needs academic support?">Academic support</button><button class="assistant-suggestion" data-prompt="Draft a supportive message for Meera Iyer">Draft follow-up</button></div>
+    <div class="assistant-messages" id="assistantMessages" aria-live="polite"><div class="assistant-message">Try a suggested question, or ask about a named student. I’ll show the indicators used in each answer.</div></div>
+    <div class="assistant-composer"><form class="assistant-form" id="assistantForm"><textarea class="assistant-input" id="assistantInput" rows="1" placeholder="Ask about the loaded cohort…" aria-label="Ask AscentIQ Copilot"></textarea><button class="button primary" type="submit">Ask</button></form><div class="assistant-footnote">Do not enter sensitive personal information. Nothing is sent to a server.</div></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const students = [
+      { id: "NSI24031", name: "Ananya Kulkarni", program: "Computer Engineering", year: 3, cgpa: 8.4, attendance: 91, lms: 88, engagement: 76, placement: 82, skills: 80, satisfaction: 84, backlogs: 0 },
+      { id: "NSI24042", name: "Rohan Deshmukh", program: "Information Technology", year: 3, cgpa: 6.1, attendance: 68, lms: 42, engagement: 38, placement: 44, skills: 51, satisfaction: 58, backlogs: 2 },
+      { id: "NSI24057", name: "Meera Iyer", program: "Electronics Engineering", year: 3, cgpa: 7.8, attendance: 83, lms: 79, engagement: 65, placement: 48, skills: 61, satisfaction: 72, backlogs: 0 },
+      { id: "NSI24063", name: "Kabir Shah", program: "Computer Engineering", year: 4, cgpa: 7.2, attendance: 72, lms: 61, engagement: 54, placement: 38, skills: 56, satisfaction: 63, backlogs: 1 },
+      { id: "NSI24074", name: "Sara Fernandes", program: "Mechanical Engineering", year: 3, cgpa: 8.9, attendance: 95, lms: 93, engagement: 89, placement: 91, skills: 88, satisfaction: 90, backlogs: 0 },
+      { id: "NSI24081", name: "Arjun Nair", program: "Information Technology", year: 4, cgpa: 6.8, attendance: 79, lms: 73, engagement: 48, placement: 52, skills: 57, satisfaction: 60, backlogs: 1 },
+      { id: "NSI24095", name: "Diya Patil", program: "Computer Engineering", year: 3, cgpa: 9.1, attendance: 88, lms: 86, engagement: 83, placement: 53, skills: 66, satisfaction: 82, backlogs: 0 },
+      { id: "NSI24102", name: "Ishaan Rao", program: "Civil Engineering", year: 2, cgpa: 5.8, attendance: 64, lms: 51, engagement: 42, placement: 39, skills: 48, satisfaction: 54, backlogs: 3 },
+      { id: "NSI24118", name: "Aditi Joshi", program: "Electronics Engineering", year: 4, cgpa: 7.6, attendance: 86, lms: 82, engagement: 73, placement: 77, skills: 78, satisfaction: 75, backlogs: 0 },
+      { id: "NSI24124", name: "Dev Malhotra", program: "Computer Engineering", year: 4, cgpa: 6.4, attendance: 81, lms: 69, engagement: 51, placement: 41, skills: 49, satisfaction: 62, backlogs: 2 },
+      { id: "NSI24139", name: "Nisha Menon", program: "Information Technology", year: 3, cgpa: 8.1, attendance: 93, lms: 91, engagement: 86, placement: 88, skills: 90, satisfaction: 87, backlogs: 0 },
+      { id: "NSI24143", name: "Vikram Sethi", program: "Mechanical Engineering", year: 2, cgpa: 7.0, attendance: 74, lms: 58, engagement: 46, placement: 61, skills: 55, satisfaction: 59, backlogs: 1 },
+      { id: "NSI24156", name: "Tara Banerjee", program: "Civil Engineering", year: 4, cgpa: 8.6, attendance: 89, lms: 84, engagement: 91, placement: 68, skills: 79, satisfaction: 88, backlogs: 0 },
+      { id: "NSI24162", name: "Aditya Kulkarni", program: "Electronics Engineering", year: 3, cgpa: 6.3, attendance: 71, lms: 39, engagement: 35, placement: 34, skills: 42, satisfaction: 51, backlogs: 2 },
+      { id: "NSI24177", name: "Zoya Khan", program: "Information Technology", year: 4, cgpa: 8.2, attendance: 87, lms: 78, engagement: 70, placement: 43, skills: 59, satisfaction: 77, backlogs: 0 },
+      { id: "NSI24183", name: "Neil Thomas", program: "Computer Engineering", year: 2, cgpa: 7.9, attendance: 90, lms: 85, engagement: 78, placement: 73, skills: 74, satisfaction: 81, backlogs: 0 }
+    ];
+
+    const sourceDefinitions = [
+      { icon: "A", title: "Academic records", description: "CGPA and active backlogs.", fields: ["cgpa", "backlogs"] },
+      { icon: "✓", title: "Attendance", description: "Overall attendance percentage for the current semester.", fields: ["attendance"] },
+      { icon: "L", title: "Learning platform", description: "LMS completion and activity indicator.", fields: ["lms"] },
+      { icon: "✳", title: "Engagement", description: "Events, clubs, hackathons and certifications indicator.", fields: ["engagement"] },
+      { icon: "↗", title: "Placement readiness", description: "Aptitude, coding and mock interview readiness indicator.", fields: ["placement"] },
+      { icon: "◎", title: "Skills", description: "Technical and soft-skill assessment indicator.", fields: ["skills"] },
+      { icon: "♥", title: "Feedback", description: "Student and faculty feedback. Stored as support context, not as a risk score input.", fields: [] }
+    ];
+
+    const storedQueue = (() => { try { return JSON.parse(localStorage.getItem("campus-signal-queue") || "{}"); } catch { return {}; } })();
+    const queueState = storedQueue && typeof storedQueue === "object" ? storedQueue : {};
+    const storedFeedback = (() => { try { return JSON.parse(localStorage.getItem("ascentiq-feedback-v1") || "[]"); } catch { return []; } })();
+    const feedbackResponses = Array.isArray(storedFeedback) ? storedFeedback.filter(item => item && typeof item === "object" && Number.isInteger(item.rating) && item.rating >= 1 && item.rating <= 5) : [];
+    let activeStudentId = null;
+    let assistantStudentId = null;
+    let currentRole = "faculty";
+    let selectedStudentId = students[0].id;
+    let stagedSourceFiles = [];
+    let toastTimer;
+
+    function clamp(value, min = 0, max = 100) { return Math.max(min, Math.min(max, value)); }
+    function scoreParts(student) {
+      const parts = [];
+      if (Number.isFinite(student.cgpa)) parts.push({ label: "Academic performance", weight: 40, value: clamp(student.cgpa / 10 * 100) });
+      if (Number.isFinite(student.attendance)) parts.push({ label: "Attendance", weight: 20, value: clamp(student.attendance) });
+      if (Number.isFinite(student.lms)) parts.push({ label: "LMS activity", weight: 15, value: clamp(student.lms) });
+      const engagementValues = [student.engagement, student.skills, student.satisfaction];
+      if (engagementValues.every(Number.isFinite)) parts.push({ label: "Engagement, skills & feedback", weight: 10, value: clamp(student.engagement * .5 + student.skills * .3 + student.satisfaction * .2) });
+      if (Number.isFinite(student.placement)) parts.push({ label: "Placement readiness", weight: 15, value: clamp(student.placement) });
+      return parts;
+    }
+    function studentScore(student) {
+      const parts = scoreParts(student), availableWeight = parts.reduce((total, part) => total + part.weight, 0);
+      return availableWeight ? Math.round(parts.reduce((total, part) => total + part.value * part.weight, 0) / availableWeight) : 0;
+    }
+    function dataQualityIssues(student) {
+      const fields = ["cgpa", "attendance", "lms", "engagement", "placement", "skills", "satisfaction", "backlogs"];
+      return fields.filter(field => !Number.isFinite(student[field])).map(field => `${field} is missing`);
+    }
+    function riskSignals(student) {
+      const reasons = [];
+      if (Number.isFinite(student.cgpa) && student.cgpa < 6.5) reasons.push("CGPA below 6.5");
+      if (Number.isFinite(student.backlogs) && student.backlogs >= 2) reasons.push(`${student.backlogs} active backlogs`);
+      if (Number.isFinite(student.attendance) && student.attendance < 75) reasons.push(`Attendance at ${student.attendance}%`);
+      if (Number.isFinite(student.lms) && student.lms < 45) reasons.push(`LMS completion at ${student.lms}%`);
+      if (Number.isFinite(student.placement) && student.placement < 45) reasons.push(`Placement readiness at ${student.placement}%`);
+      return reasons;
+    }
+    function academicRiskLevel(student) {
+      if (!Number.isFinite(student.cgpa) || !Number.isFinite(student.backlogs)) return "Needs review";
+      if (student.cgpa < 6.5 || student.backlogs >= 2) return "High risk";
+      if (student.cgpa < 7 || student.backlogs > 0) return "Watch";
+      return "On track";
+    }
+    function placementRiskLevel(student) {
+      if (!Number.isFinite(student.placement)) return "Needs review";
+      if (student.placement < 45) return "High risk";
+      if (student.placement < 60) return "Watch";
+      return "On track";
+    }
+    function riskLevel(student) {
+      if (dataQualityIssues(student).length) return "Needs review";
+      const score = studentScore(student), signals = riskSignals(student).length;
+      if (score < 52 || signals >= 3) return "High risk";
+      if (score < 70 || signals > 0) return "Watch";
+      return "On track";
+    }
+    function needsStudentIntervention(student) { return ["High risk", "Watch"].includes(riskLevel(student)); }
+    function segmentOf(student) {
+      if (dataQualityIssues(student).length) return "Needs data review";
+      if (student.attendance < 75) return "Attendance intervention";
+      if (student.cgpa < 6.5 || student.backlogs >= 2) return "Academic recovery";
+      if (student.cgpa >= 7.5 && student.placement < 55) return "Strong academics, placement gap";
+      if (student.placement >= 75 && student.cgpa >= 7.5) return "Career ready";
+      return "Balanced progress";
+    }
+    function fmt(value) { return Number(value).toLocaleString("en-IN"); }
+    function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+    function badgeClass(level) { return level === "High risk" ? "high" : level === "Watch" ? "watch" : level === "On track" ? "good" : "neutral"; }
+    function initials(name) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase(); }
+    function prioritySignal(student) { return dataQualityIssues(student)[0] || riskSignals(student)[0] || "No immediate risk signals"; }
+    function setPage(page) {
+      if (currentRole === "student" && !["self", "feedback"].includes(page)) page = "self";
+      document.querySelectorAll(".page").forEach(section => section.classList.toggle("active", section.id === `page-${page}`));
+      document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+      const titles = { overview: "Overview", analytics: "Analytics", students: "Students", interventions: "Interventions", data: "Data quality & uploads", feedback: currentRole === "student" ? "Share feedback" : "Feedback inbox", self: "My status" };
+      document.getElementById("breadcrumbTitle").textContent = titles[page] || "Overview";
+      if (page === "students") renderStudentTable();
+      if (page === "analytics") renderAnalytics();
+      if (page === "interventions") renderQueue();
+      if (page === "feedback") renderFeedback();
+      if (page === "self") renderStudentSelf();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function setRole(role) {
+      currentRole = role === "student" ? "student" : "faculty";
+      const isStudent = currentRole === "student";
+      document.body.classList.toggle("student-demo-mode", isStudent);
+      document.querySelectorAll(".faculty-only-nav").forEach(button => { button.hidden = isStudent; });
+      document.querySelectorAll(".student-only-nav").forEach(button => { button.hidden = !isStudent; });
+      document.querySelectorAll(".faculty-only-control").forEach(control => { control.hidden = isStudent; });
+      document.getElementById("studentIdentity").hidden = !isStudent;
+      const selectedStudent = students.find(student => student.id === selectedStudentId) || students[0];
+      document.querySelector(".profile-name").textContent = isStudent ? selectedStudent.name : "Aarav Mehta";
+      document.querySelector(".profile-role").textContent = isStudent ? "Student demo" : "Campus administrator";
+      setPage(isStudent ? "self" : "overview");
+    }
+    function renderStudentSelf() {
+      const student = students.find(item => item.id === selectedStudentId) || students[0];
+      if (!student) return;
+      const fields = [
+        ["CGPA", Number.isFinite(student.cgpa) ? `${student.cgpa.toFixed(1)} / 10` : "Not available"],
+        ["Backlogs", Number.isFinite(student.backlogs) ? student.backlogs : "Not available"],
+        ["Attendance", Number.isFinite(student.attendance) ? `${student.attendance}%` : "Not available"],
+        ["LMS completion", Number.isFinite(student.lms) ? `${student.lms}%` : "Not available"],
+        ["Engagement", Number.isFinite(student.engagement) ? `${student.engagement}%` : "Not available"],
+        ["Placement readiness", Number.isFinite(student.placement) ? `${student.placement}%` : "Not available"],
+        ["Skills", Number.isFinite(student.skills) ? `${student.skills}%` : "Not available"],
+        ["Feedback indicator", Number.isFinite(student.satisfaction) ? `${student.satisfaction}%` : "Not available"]
+      ];
+      const suggestion = dataQualityIssues(student).length ? "Some of your profile indicators are not available yet. Check with your advisor if you want help understanding or updating your profile." : student.attendance < 75 ? "Your attendance indicator is below the prototype's review threshold. You can share feedback or speak with your advisor about support." : student.placement < 55 ? "Your placement-readiness indicator may benefit from a conversation about practice sessions, mock interviews, or placement support." : student.cgpa < 6.5 || student.backlogs >= 2 ? "You may find it useful to discuss course-level support and next steps with your advisor." : "Your current sample indicators are on track. You can still share feedback or ask your advisor about your goals.";
+      const ownFeedback = feedbackResponses.filter(item => item.studentId === student.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      document.getElementById("selfServiceContent").innerHTML = `<article class="self-profile"><div class="self-profile-name">${escapeHtml(student.name)}</div><div class="self-profile-meta">${escapeHtml(student.program)} · Year ${student.year} · ${escapeHtml(student.id)}</div><div class="detail-top" style="margin-top:15px"><div><div class="student-name">Student Success Score</div><div class="page-description">Prototype rules-based indicator, not a prediction</div></div><div style="text-align:right"><div class="detail-score">${studentScore(student)}<small> / 100</small></div></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"><span class="badge ${badgeClass(academicRiskLevel(student))}">Academic: ${academicRiskLevel(student)}</span><span class="badge ${badgeClass(placementRiskLevel(student))}">Placement: ${placementRiskLevel(student)}</span></div><div class="self-domain-grid">${fields.map(([label, value]) => `<div class="self-domain"><span>${label}</span><strong>${value}</strong></div>`).join("")}</div><div class="section-row"><h2>Suggested next step</h2></div><div class="self-action">${suggestion}</div><div class="section-row"><h2>My submitted feedback</h2><button class="text-button" data-navigate="feedback">Share feedback →</button></div><div class="reason-list">${ownFeedback.length ? ownFeedback.slice(0, 3).map(item => `<div class="reason good-reason"><span>${item.rating}/5</span><span>${escapeHtml(item.topics.join(", ") || "No topics selected")}${item.requestContact ? " · you requested advisor contact" : ""}${item.comment ? `<br>${escapeHtml(item.comment)}` : ""}</span></div>`).join("") : `<div class="reason good-reason"><span>i</span><span>You have not submitted feedback in this browser demo.</span></div>`}</div></article>`;
+    }
+    function renderKpis() {
+      const high = students.filter(student => riskLevel(student) === "High risk").length;
+      const atRisk = students.filter(needsStudentIntervention).length;
+      const average = Math.round(students.reduce((sum, student) => sum + studentScore(student), 0) / (students.length || 1));
+      const placementReady = students.filter(student => student.placement >= 70).length;
+      const kpis = [
+        { label: "Students in cohort", value: fmt(students.length), note: "Unified student profiles", icon: "♙", className: "" },
+        { label: "Need follow-up", value: fmt(atRisk), note: `${high} high priority · ${Math.round(atRisk / Math.max(students.length, 1) * 100)}% of cohort`, icon: "!", className: "warn" },
+        { label: "Average success score", value: `${average}<small style="font-size:14px;color:#7a8781"> / 100</small>`, note: "Weighted academic + engagement indicators", icon: "↗", className: "" },
+        { label: "Placement ready", value: fmt(placementReady), note: "Readiness score of 70 or above", icon: "✓", className: "blue" }
+      ];
+      document.getElementById("kpiGrid").innerHTML = kpis.map(kpi => `<article class="kpi ${kpi.className}"><span class="kpi-mark">${kpi.icon}</span><div class="kpi-label">${kpi.label}</div><div class="kpi-value">${kpi.value}</div><div class="kpi-note">${kpi.note}</div></article>`).join("");
+      document.getElementById("navRiskCount").textContent = atRisk;
+    }
+    function renderInsight() {
+      const lowAttendance = students.filter(student => student.attendance < 75).length;
+      const placementGap = students.filter(student => student.cgpa >= 7.5 && student.placement < 55).length;
+      const lead = placementGap >= lowAttendance ? `${placementGap} students have strong academic performance but a placement-readiness gap.` : `${lowAttendance} students are below 75% attendance and may benefit from timely outreach.`;
+      const detail = placementGap >= lowAttendance ? "Consider a targeted aptitude and mock-interview clinic, then review readiness again in two weeks." : "A faculty check-in can help uncover timetable, wellbeing or course barriers before attendance declines further.";
+      document.getElementById("insightBanner").innerHTML = `<div class="insight-copy"><div class="insight-spark">✦</div><div><div class="insight-title">An insight to act on</div><div class="insight-text">${lead} ${detail}</div></div></div><button class="button small" data-segment="${placementGap >= lowAttendance ? "Strong academics, placement gap" : "Attendance intervention"}">View students</button>`;
+    }
+    function renderRiskDistribution() {
+      const total = Math.max(students.length, 1);
+      const dimensions = [
+        { title: "Poor academic performance", key: "academic", classify: academicRiskLevel },
+        { title: "Poor placement outcomes", key: "placement", classify: placementRiskLevel }
+      ];
+      const levels = ["High risk", "Watch", "On track", "Needs review"];
+      document.getElementById("riskDistribution").innerHTML = dimensions.map(dimension => `<div class="panel-subtitle" style="margin:3px 0 8px;font-weight:600;color:#42514b">${dimension.title}</div>` + levels.map(label => {
+        const count = students.filter(student => dimension.classify(student) === label).length;
+        const key = label === "High risk" ? "high" : label === "Watch" ? "watch" : "low";
+        return `<div class="risk-row" style="margin:8px 0 10px"><span class="risk-label">${label}</span><div class="risk-track"><div class="risk-fill ${key}" style="width:${Math.max(count / total * 100, count ? 4 : 0)}%"></div></div><button class="risk-number risk-count-button" type="button" data-risk-dimension="${dimension.key}" data-risk-level="${label}" aria-label="View ${count} students with ${label.toLowerCase()} ${dimension.title.toLowerCase()}">${count}</button></div>`;
+      }).join("")).join("") + `<div class="risk-summary"><span>${students.length} local profiles</span><span>Rules-based · staff review required</span></div>`;
+    }
+    function renderAnalytics() {
+      const programSelect = document.getElementById("analyticsProgramFilter");
+      const selectedProgram = programSelect.value || "all";
+      const programs = [...new Set(students.map(student => student.program))].sort((a, b) => a.localeCompare(b));
+      programSelect.innerHTML = `<option value="all">All programs</option>${programs.map(program => `<option value="${escapeHtml(program)}">${escapeHtml(program)}</option>`).join("")}`;
+      if (programs.includes(selectedProgram)) programSelect.value = selectedProgram;
+      const cohort = students.filter(student => selectedProgram === "all" || student.program === selectedProgram);
+      const denominator = Math.max(cohort.length, 1);
+      const highAcademic = cohort.filter(student => academicRiskLevel(student) === "High risk");
+      const watchAcademic = cohort.filter(student => academicRiskLevel(student) === "Watch");
+      const highPlacement = cohort.filter(student => placementRiskLevel(student) === "High risk");
+      const watchPlacement = cohort.filter(student => placementRiskLevel(student) === "Watch");
+      const completeScores = cohort.filter(student => !dataQualityIssues(student).length);
+      const average = completeScores.length ? Math.round(completeScores.reduce((sum, student) => sum + studentScore(student), 0) / completeScores.length) : 0;
+      const atRiskCount = cohort.filter(needsStudentIntervention).length;
+      const kpis = [
+        { label: "Profiles in view", value: fmt(cohort.length), note: selectedProgram === "all" ? "All programs" : selectedProgram, icon: "♙", className: "" },
+        { label: "Average success score", value: `${average}<small style="font-size:14px;color:#7a8781"> / 100</small>`, note: `${completeScores.length} complete profiles included`, icon: "↗", className: "" },
+        { label: "Need follow-up", value: fmt(atRiskCount), note: `${Math.round(atRiskCount / denominator * 100)}% of profiles in view`, icon: "!", className: "warn" },
+        { label: "Placement ready", value: fmt(cohort.filter(student => Number.isFinite(student.placement) && student.placement >= 70).length), note: "Readiness score of 70 or above", icon: "✓", className: "blue" }
+      ];
+      document.getElementById("analyticsKpis").innerHTML = kpis.map(kpi => `<article class="kpi ${kpi.className}"><span class="kpi-mark">${kpi.icon}</span><div class="kpi-label">${kpi.label}</div><div class="kpi-value">${kpi.value}</div><div class="kpi-note">${escapeHtml(kpi.note)}</div></article>`).join("");
+
+      const bands = [
+        { label: "0–54", min: 0, max: 54, key: "0-54", color: "high" },
+        { label: "55–69", min: 55, max: 69, key: "55-69", color: "watch" },
+        { label: "70–84", min: 70, max: 84, key: "70-84", color: "low" },
+        { label: "85–100", min: 85, max: 100, key: "85-100", color: "low" }
+      ];
+      document.getElementById("analyticsScoreBands").innerHTML = bands.map(band => {
+        const count = completeScores.filter(student => studentScore(student) >= band.min && studentScore(student) <= band.max).length;
+        return `<button class="risk-row analytics-band" type="button" data-score-band="${band.key}" aria-label="View ${count} students with success scores ${band.label}" style="width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer"><span class="risk-label">${band.label}</span><span class="risk-track"><i class="risk-fill ${band.color}" style="display:block;width:${Math.max(count / denominator * 100, count ? 4 : 0)}%"></i></span><span class="risk-number">${count}</span></button>`;
+      }).join("") + `<div class="risk-summary"><span>Score distribution · ${completeScores.length} complete profiles</span><span>Click a band to inspect students</span></div>`;
+
+      const risks = [
+        { title: "Poor academic performance", key: "academic", flags: [["High risk", highAcademic.length], ["Watch", watchAcademic.length]] },
+        { title: "Poor placement outcomes", key: "placement", flags: [["High risk", highPlacement.length], ["Watch", watchPlacement.length]] }
+      ];
+      document.getElementById("analyticsRiskFlags").innerHTML = risks.map(risk => `<div style="margin-bottom:14px"><div class="panel-subtitle" style="margin:3px 0 8px;font-weight:600;color:#42514b">${risk.title}</div>${risk.flags.map(([level, count]) => `<button type="button" class="risk-row risk-count-button" data-risk-dimension="${risk.key}" data-risk-level="${level}" style="width:100%;padding:0;margin:8px 0 10px;border:0;background:transparent;text-align:left;cursor:pointer"><span class="risk-label">${level}</span><span class="risk-track"><i class="risk-fill ${level === "High risk" ? "high" : "watch"}" style="display:block;width:${Math.max(count / denominator * 100, count ? 4 : 0)}%"></i></span><span class="risk-number">${count}</span></button>`).join("")}</div>`).join("") + `<div class="risk-summary"><span>Flags are dimension-specific</span><span>Review before action</span></div>`;
+
+      const lowAttendance = cohort.filter(student => Number.isFinite(student.attendance) && student.attendance < 75).length;
+      const placementGap = cohort.filter(student => Number.isFinite(student.cgpa) && Number.isFinite(student.placement) && student.cgpa >= 7.5 && student.placement < 55).length;
+      const dataReview = cohort.filter(student => dataQualityIssues(student).length).length;
+      const insights = [
+        { title: `${placementGap} strong academics, placement gap`, detail: "Students with CGPA ≥ 7.5 and placement readiness below 55%.", hint: "Open career-prep segment", segment: "Strong academics, placement gap" },
+        { title: `${lowAttendance} below attendance threshold`, detail: "Profiles with attendance below 75%; review context with the student.", hint: "Open attendance cases", segment: "Attendance intervention" },
+        { title: `${dataReview} profiles need data review`, detail: "Incomplete records should be checked before interpreting risk or score.", hint: "Review data quality", page: "data" }
+      ];
+      document.getElementById("analyticsInsights").innerHTML = insights.map(insight => `<button class="segment analytics-insight" type="button" ${insight.segment ? `data-segment="${insight.segment}"` : `data-navigate="${insight.page}"`}><div class="segment-name">${escapeHtml(insight.title)}</div><div class="page-description">${escapeHtml(insight.detail)}</div><div class="segment-hint">${escapeHtml(insight.hint)} →</div></button>`).join("");
+      const priority = cohort.filter(student => needsStudentIntervention(student)).sort((a, b) => studentScore(a) - studentScore(b)).slice(0, 6);
+      document.getElementById("analyticsPriority").innerHTML = priority.length ? priority.map(student => studentRow(student, true)).join("") : `<tr><td colspan="6" class="table-empty">No students need follow-up in this view.</td></tr>`;
+    }
+    function renderSegments() {
+      const labels = ["Strong academics, placement gap", "Attendance intervention", "Academic recovery", "Career ready", "Balanced progress", "Needs data review"];
+      document.getElementById("segmentGrid").innerHTML = labels.map(label => {
+        const count = students.filter(student => segmentOf(student) === label).length;
+        const hint = label === "Strong academics, placement gap" ? "Target career prep" : label === "Attendance intervention" ? "Check in early" : label === "Academic recovery" ? "Plan academic support" : label === "Needs data review" ? "Complete missing fields" : "Activate opportunities";
+        return `<button class="segment" data-segment="${label}"><div class="segment-name">${label}</div><div class="segment-count">${count}<span class="segment-hint">${hint}</span></div></button>`;
+      }).join("");
+    }
+    function studentRow(student, compact = false) {
+      const level = riskLevel(student), score = studentScore(student);
+      const safeId = escapeHtml(student.id), safeName = escapeHtml(student.name), safeProgram = escapeHtml(student.program);
+      const studentCell = `<div class="student-cell"><span class="student-initial">${escapeHtml(initials(student.name))}</span><div><div class="student-name">${safeName}</div><div class="student-id">${safeId}</div></div></div>`;
+      if (compact) return `<tr class="student-row" data-student="${safeId}"><td>${studentCell}</td><td>${safeProgram}</td><td><div class="score-cell">${score}<span class="score-mini"><i style="width:${score}%"></i></span></div></td><td><span class="badge ${badgeClass(academicRiskLevel(student))}">${academicRiskLevel(student)}</span></td><td><span class="badge ${badgeClass(placementRiskLevel(student))}">${placementRiskLevel(student)}</span></td><td>${escapeHtml(prioritySignal(student))}</td></tr>`;
+      const cgpa = Number.isFinite(student.cgpa) ? student.cgpa.toFixed(1) : "—";
+      const attendance = Number.isFinite(student.attendance) ? `${student.attendance}%` : "—";
+      const placement = Number.isFinite(student.placement) ? `${student.placement}%` : "—";
+      return `<tr class="student-row" data-student="${safeId}"><td>${studentCell}</td><td>${safeProgram}<div class="student-id">Year ${student.year}</div></td><td>${cgpa}</td><td>${attendance}</td><td>${placement}</td><td><div class="score-cell">${score}<span class="score-mini"><i style="width:${score}%"></i></span></div></td><td><span class="badge ${badgeClass(academicRiskLevel(student))}">${academicRiskLevel(student)}</span></td><td><span class="badge ${badgeClass(placementRiskLevel(student))}">${placementRiskLevel(student)}</span></td><td>${escapeHtml(segmentOf(student))}</td></tr>`;
+    }
+    function renderPriorityTable() {
+      const list = students.filter(needsStudentIntervention).sort((a, b) => studentScore(a) - studentScore(b)).slice(0, 5);
+      document.getElementById("priorityTable").innerHTML = list.length ? list.map(student => studentRow(student, true)).join("") : `<tr><td colspan="6" class="table-empty">No students need follow-up right now.</td></tr>`;
+    }
+    function populateSegmentFilter() {
+      const select = document.getElementById("segmentFilter");
+      const selected = select.value;
+      const labels = [...new Set(students.map(segmentOf))];
+      select.innerHTML = `<option value="all">All segments</option>${labels.map(label => `<option value="${label}">${label}</option>`).join("")}`;
+      if (labels.includes(selected)) select.value = selected;
+    }
+    function renderStudentTable() {
+      populateSegmentFilter();
+      const query = document.getElementById("studentSearch").value.trim().toLowerCase();
+      const risk = document.getElementById("riskFilter").value;
+      const riskDimension = document.getElementById("riskDimensionFilter").value;
+      const dimensionRisk = document.getElementById("dimensionRiskFilter").value;
+      const scoreBand = document.getElementById("scoreBandFilter").value;
+      const segment = document.getElementById("segmentFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+      const filtered = students.filter(student => {
+        const matchesQuery = !query || `${student.name} ${student.id} ${student.program}`.toLowerCase().includes(query);
+        const dimensionLevel = riskDimension === "academic" ? academicRiskLevel(student) : riskDimension === "placement" ? placementRiskLevel(student) : "all";
+        const matchesDimension = dimensionRisk === "all" || dimensionLevel === dimensionRisk;
+        const score = studentScore(student);
+        const matchesBand = scoreBand === "all" || (scoreBand === "0-54" && score <= 54) || (scoreBand === "55-69" && score >= 55 && score <= 69) || (scoreBand === "70-84" && score >= 70 && score <= 84) || (scoreBand === "85-100" && score >= 85);
+        return matchesQuery && (risk === "all" || riskLevel(student) === risk) && matchesDimension && matchesBand && (segment === "all" || segmentOf(student) === segment);
+      });
+      filtered.sort((a, b) => sort === "name-asc" ? a.name.localeCompare(b.name) : sort === "score-desc" ? studentScore(b) - studentScore(a) : studentScore(a) - studentScore(b));
+      document.getElementById("studentTable").innerHTML = filtered.length ? filtered.map(student => studentRow(student)).join("") : `<tr><td colspan="9" class="table-empty">No students match those filters. Try a broader search.</td></tr>`;
+      document.getElementById("tableCount").textContent = `Showing ${filtered.length} of ${students.length} students`;
+    }
+    function getInterventionStatus(student) { return queueState[student.id] || "New"; }
+    function persistQueue() { try { localStorage.setItem("campus-signal-queue", JSON.stringify(queueState)); } catch { /* Private browsing may disable local storage. */ } }
+    function persistFeedback() {
+      try { localStorage.setItem("ascentiq-feedback-v1", JSON.stringify(feedbackResponses)); return true; }
+      catch { return false; }
+    }
+    function renderFeedback() {
+      const studentSelect = document.getElementById("feedbackStudent");
+      const selectedStudent = currentRole === "student" ? selectedStudentId : studentSelect.value;
+      const visibleResponses = currentRole === "student" ? feedbackResponses.filter(item => item.studentId === selectedStudentId) : feedbackResponses;
+      studentSelect.innerHTML = currentRole === "student"
+        ? students.filter(student => student.id === selectedStudentId).map(student => `<option value="${escapeHtml(student.id)}">${escapeHtml(student.name)} · ${escapeHtml(student.id)}</option>`).join("")
+        : `<option value="">Anonymous · not linked to a profile</option>${students.map(student => `<option value="${escapeHtml(student.id)}">${escapeHtml(student.name)} · ${escapeHtml(student.id)}</option>`).join("")}`;
+      if (students.some(student => student.id === selectedStudent)) studentSelect.value = selectedStudent;
+      studentSelect.disabled = currentRole === "student";
+      document.getElementById("feedbackContact").disabled = !studentSelect.value;
+      document.getElementById("feedbackSummary").hidden = currentRole === "student";
+      document.getElementById("clearFeedback").hidden = currentRole === "student";
+      const average = visibleResponses.length ? (visibleResponses.reduce((sum, item) => sum + item.rating, 0) / visibleResponses.length).toFixed(1) : "—";
+      const contactCount = visibleResponses.filter(item => item.requestContact).length;
+      const topics = visibleResponses.flatMap(item => item.topics || []);
+      const commonTopic = topics.length ? topics.sort((a, b) => topics.filter(topic => topic === b).length - topics.filter(topic => topic === a).length)[0] : "None yet";
+      document.getElementById("feedbackSummary").innerHTML = `<div class="feedback-stat"><span>Responses</span><strong>${visibleResponses.length}</strong></div><div class="feedback-stat"><span>Average rating</span><strong>${average}<small style="font-size:10px;color:#78847f"> / 5</small></strong></div><div class="feedback-stat"><span>Asked for contact</span><strong>${contactCount}</strong></div>`;
+      document.getElementById("feedbackCount").textContent = visibleResponses.length;
+      const latest = [...visibleResponses].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12);
+      document.getElementById("feedbackList").innerHTML = latest.length ? latest.map(item => {
+        const student = item.studentId ? students.find(candidate => candidate.id === item.studentId) : null;
+        const respondent = item.anonymous ? "Anonymous response" : student ? `${escapeHtml(student.name)} · ${escapeHtml(student.id)}` : "Linked profile unavailable";
+        const topicsHtml = item.topics?.length ? `<div class="feedback-topics">${item.topics.map(topic => `<span class="feedback-topic">${escapeHtml(topic)}</span>`).join("")}</div>` : "";
+        const comment = item.comment ? `<div class="feedback-item-comment">${escapeHtml(item.comment)}</div>` : "";
+        const date = new Date(item.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        return `<article class="feedback-item"><div class="feedback-item-head"><div><div class="feedback-item-title">${respondent}</div><div class="feedback-item-meta">${date}${item.requestContact ? " · Requested advisor contact" : ""}</div></div><span class="badge ${item.rating <= 2 ? "watch" : "good"}">${item.rating} / 5</span></div>${topicsHtml}${comment}</article>`;
+      }).join("") : `<div class="empty-state">No feedback yet. Submit a demo response to see the student voice summary.</div>`;
+      return commonTopic;
+    }
+    function submitFeedback(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const studentId = document.getElementById("feedbackStudent").value;
+      const requestContact = document.getElementById("feedbackContact").checked && Boolean(studentId);
+      const response = {
+        id: `FB-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        studentId: studentId || null,
+        anonymous: !studentId,
+        rating: Number(new FormData(form).get("feedbackRating")),
+        topics: [...form.querySelectorAll('input[name="feedbackTopic"]:checked')].map(input => input.value),
+        comment: document.getElementById("feedbackComment").value.trim(),
+        requestContact,
+        createdAt: new Date().toISOString()
+      };
+      feedbackResponses.push(response);
+      const persisted = persistFeedback();
+      form.reset();
+      document.getElementById("feedbackContact").disabled = true;
+      renderFeedback();
+      showToast(persisted ? "Feedback saved in this browser. It does not change student scores." : "Feedback added for this tab only; browser storage is unavailable.");
+    }
+    function renderQueue() {
+      const eligible = students.filter(needsStudentIntervention).sort((a, b) => studentScore(a) - studentScore(b));
+      const active = eligible.filter(student => getInterventionStatus(student) !== "Resolved");
+      const contacted = eligible.filter(student => getInterventionStatus(student) === "Contacted").length;
+      document.getElementById("queueStats").innerHTML = `<article class="kpi"><div class="kpi-label">Active cases</div><div class="kpi-value">${active.length}</div><div class="kpi-note">Students with a risk signal</div></article><article class="kpi warn"><div class="kpi-label">High priority</div><div class="kpi-value">${eligible.filter(student => riskLevel(student) === "High risk").length}</div><div class="kpi-note">Review these cases first</div></article><article class="kpi blue"><div class="kpi-label">Contacted</div><div class="kpi-value">${contacted}</div><div class="kpi-note">Follow-up marked in this browser</div></article><article class="kpi"><div class="kpi-label">Resolved</div><div class="kpi-value">${eligible.filter(student => getInterventionStatus(student) === "Resolved").length}</div><div class="kpi-note">Cases closed by staff</div></article>`;
+      const filter = document.getElementById("queueFilter").value;
+      const list = eligible.filter(student => filter === "all" || (filter === "resolved" ? getInterventionStatus(student) === "Resolved" : getInterventionStatus(student) !== "Resolved"));
+      document.getElementById("queueList").innerHTML = list.length ? list.map(student => {
+        const status = getInterventionStatus(student);
+        const reason = dataQualityIssues(student).length ? dataQualityIssues(student).slice(0, 2).join(" · ") : riskSignals(student).slice(0, 2).join(" · ") || "Success score below threshold";
+        return `<article class="queue-item"><div class="student-cell" data-student="${escapeHtml(student.id)}" style="cursor:pointer"><span class="student-initial">${escapeHtml(initials(student.name))}</span><div><div class="student-name">${escapeHtml(student.name)}</div><div class="student-id">${escapeHtml(student.id)} · Score ${studentScore(student)}</div></div></div><div class="queue-reason">${escapeHtml(reason)}</div><div class="queue-status"><span class="badge ${status === "Resolved" ? "good" : status === "Contacted" ? "neutral" : badgeClass(riskLevel(student))}">${status}</span></div><div class="queue-actions"><button class="button small" data-student="${escapeHtml(student.id)}" data-action="contact" ${status === "Resolved" || status === "Contacted" ? "disabled" : ""}>Contacted</button><button class="button small" data-student="${escapeHtml(student.id)}" data-action="resolve" ${status === "Resolved" ? "disabled" : ""}>Resolve</button></div></article>`;
+      }).join("") : `<div class="empty-state">${filter === "resolved" ? "No resolved cases yet." : "All current cases have been resolved."}</div>`;
+    }
+    function renderSources() {
+      document.getElementById("sourceGrid").innerHTML = sourceDefinitions.map(source => {
+        const total = students.length * source.fields.length;
+        const present = students.reduce((count, student) => count + source.fields.filter(field => Number.isFinite(student[field])).length, 0);
+        const feedbackProfiles = new Set(feedbackResponses.filter(item => item.studentId).map(item => item.studentId)).size;
+        const coverage = source.title === "Feedback" ? Math.round(feedbackProfiles / Math.max(students.length, 1) * 100) : total ? Math.round(present / total * 100) : 0;
+        const coverageLabel = source.title === "Feedback" ? "profiles with feedback" : "fields present";
+        const dated = students.filter(student => student.updatedAt).length;
+        const imports = students.flatMap(student => student.sourceHistory || []).filter(entry => entry.category === source.title || (source.title === "Academic records" && entry.category === "Academic"));
+        const importedProfiles = new Set(students.filter(student => (student.sourceHistory || []).some(entry => entry.category === source.title || (source.title === "Academic records" && entry.category === "Academic"))).map(student => student.id)).size;
+        return `<article class="source-card"><div class="source-top"><span class="source-symbol">${source.icon}</span><span class="status-pill" style="background:#f0f2ef;color:#63706b">Local only</span></div><div class="source-title">${source.title}</div><div class="source-description">${source.description}</div><div class="source-meta"><span>${coverage}% ${coverageLabel}</span><span>${students.length} profiles</span></div><div class="source-meta" style="padding-top:8px;margin-top:8px"><span>${imports.length} imported rows</span><span>${importedProfiles} profiles matched</span></div><div class="source-meta" style="padding-top:8px;margin-top:8px"><span>Updated dates</span><span>${dated} / ${students.length || 0} supplied</span></div></article>`;
+      }).join("");
+    }
+    function renderDataHealth() {
+      const totalFields = students.length * sourceDefinitions.reduce((count, source) => count + source.fields.length, 0);
+      const presentFields = students.reduce((count, student) => count + sourceDefinitions.reduce((sourceCount, source) => sourceCount + source.fields.filter(field => Number.isFinite(student[field])).length, 0), 0);
+      const missingValues = Math.max(0, totalFields - presentFields);
+      const datedStudents = students.filter(student => student.updatedAt).length;
+      const latestDate = students.map(student => student.updatedAt).filter(Boolean).sort().at(-1);
+      const freshness = latestDate ? new Date(latestDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Unknown";
+      document.getElementById("dataHealth").innerHTML = `<div class="health-item"><div class="health-label">Indicator completeness</div><div class="health-value">${totalFields ? Math.round(presentFields / totalFields * 100) : 0}%</div><div class="health-note">${presentFields} of ${totalFields} expected values present</div></div><div class="health-item"><div class="health-label">Missing indicator values</div><div class="health-value">${missingValues}</div><div class="health-note">Missing fields are excluded from score calculations</div></div><div class="health-item"><div class="health-label">Data freshness</div><div class="health-value" style="font-size:15px">${freshness}</div><div class="health-note">${datedStudents} of ${students.length} profiles include updated_at</div></div>`;
+    }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+    function openDialog(title, subtitle, content) {
+      document.getElementById("dialogTitle").textContent = title;
+      document.getElementById("dialogSubtitle").textContent = subtitle || "";
+      document.getElementById("dialogContent").innerHTML = content;
+      document.getElementById("modalOverlay").classList.add("open");
+      document.getElementById("closeDialog").focus();
+    }
+    function closeDialog() { document.getElementById("modalOverlay").classList.remove("open"); activeStudentId = null; }
+    function openAssistant(studentId = null) {
+      assistantStudentId = studentId || activeStudentId || assistantStudentId;
+      document.getElementById("assistantPanel").classList.add("open");
+      document.getElementById("assistantPanel").setAttribute("aria-hidden", "false");
+      document.getElementById("assistantBackdrop").classList.add("open");
+      document.getElementById("assistantInput").focus();
+    }
+    function closeAssistant() {
+      document.getElementById("assistantPanel").classList.remove("open");
+      document.getElementById("assistantPanel").setAttribute("aria-hidden", "true");
+      document.getElementById("assistantBackdrop").classList.remove("open");
+    }
+    function appendAssistantMessage(text, role = "assistant", draft = "") {
+      const messages = document.getElementById("assistantMessages");
+      const message = document.createElement("div");
+      message.className = `assistant-message ${role}`;
+      message.textContent = text;
+      if (draft) {
+        const textarea = document.createElement("textarea");
+        textarea.className = "assistant-draft";
+        textarea.value = draft;
+        textarea.setAttribute("aria-label", "Editable supportive message draft");
+        const copy = document.createElement("button");
+        copy.className = "button small assistant-copy";
+        copy.type = "button";
+        copy.textContent = "Copy draft";
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(textarea.value);
+            showToast("Draft copied to clipboard.");
+          } catch {
+            textarea.focus();
+            textarea.select();
+            showToast("Draft selected. Press Ctrl+C to copy.");
+          }
+        });
+        message.append(textarea, copy);
+      }
+      messages.append(message);
+      messages.scrollTop = messages.scrollHeight;
+    }
+    function assistantStudentAnswer(student, draftRequested) {
+      const signals = riskSignals(student), missing = dataQualityIssues(student);
+      const academic = academicRiskLevel(student), placement = placementRiskLevel(student);
+      const evidence = [
+        `Overall composite risk: ${riskLevel(student)}; success score ${studentScore(student)}/100 (${scoreParts(student).reduce((sum, part) => sum + part.weight, 0)}% nominal weight available).`,
+        `Academic risk: ${academic}${Number.isFinite(student.cgpa) ? `; CGPA ${student.cgpa.toFixed(1)}/10` : ""}${Number.isFinite(student.backlogs) ? `; ${student.backlogs} backlogs` : ""}.`,
+        `Placement risk: ${placement}${Number.isFinite(student.placement) ? `; readiness ${student.placement}%` : ""}.`,
+        signals.length ? `Triggered indicators: ${signals.join("; ")}.` : "No configured early-warning thresholds are crossed.",
+        missing.length ? `Data to verify: ${missing.join(", ")}.` : "All configured score and risk inputs are present."
+      ];
+      if (!draftRequested) return { text: `Profile explanation for ${student.name}:\n${evidence.join("\n")}\nThese are rules-based prototype signals; review context with the student before deciding on support.` };
+      const message = `Hi ${student.name.split(/\s+/)[0]},\n\nI wanted to check in and see how things are going this term. If useful, we can talk through your current goals and identify any support or resources that would help. Please let me know a time that works for you.\n\nBest,\nYour advisor`;
+      return { text: `Here is an editable, supportive draft for ${student.name}. It avoids assuming why the student may need support. Review and personalize it before sending.\nEvidence used: ${academic} academic risk; ${placement} placement risk${missing.length ? `; ${missing.length} missing data fields, so verify the record first` : ""}.`, draft: message };
+    }
+    function answerAssistant(question) {
+      const normalized = question.toLowerCase();
+      const namedStudent = students.find(student => normalized.includes(student.id.toLowerCase()) || normalized.includes(student.name.toLowerCase()));
+      const student = namedStudent || students.find(item => item.id === assistantStudentId);
+      const draftRequested = /draft|message|email|write to|contact/.test(normalized);
+      if (draftRequested || (student && /why|flag|risk|student|profile/.test(normalized))) {
+        if (!student) return { text: "Name a student in the roster or open their profile and choose Ask Copilot. I can explain the loaded indicators or draft a supportive message." };
+        return assistantStudentAnswer(student, draftRequested);
+      }
+      if (/placement|career|readiness/.test(normalized)) {
+        const group = students.filter(item => Number.isFinite(item.cgpa) && Number.isFinite(item.placement) && item.cgpa >= 7.5 && item.placement < 55).sort((a, b) => a.placement - b.placement);
+        const preview = group.slice(0, 5).map(item => `${item.name} (CGPA ${item.cgpa.toFixed(1)}, placement readiness ${item.placement}%, ${placementRiskLevel(item)})`).join("\n");
+        return { text: `${group.length} students have CGPA ≥ 7.5 and placement readiness below 55%.\n${preview || "No matching students in the loaded data."}${group.length > 5 ? `\n…and ${group.length - 5} more.` : ""}\nPossible next step: offer an optional aptitude or mock-interview clinic, then review readiness again. This is a rules-based segment, not a prediction.` };
+      }
+      if (/academic|backlog|cgpa|course/.test(normalized)) {
+        const group = students.filter(item => ["High risk", "Watch"].includes(academicRiskLevel(item))).sort((a, b) => (a.cgpa ?? 10) - (b.cgpa ?? 10));
+        const preview = group.slice(0, 5).map(item => `${item.name} (CGPA ${Number.isFinite(item.cgpa) ? item.cgpa.toFixed(1) : "missing"}, backlogs ${Number.isFinite(item.backlogs) ? item.backlogs : "missing"}, ${academicRiskLevel(item)})`).join("\n");
+        return { text: `${group.length} students have an academic Watch or High risk flag.\n${preview || "No matching students in the loaded data."}${group.length > 5 ? `\n…and ${group.length - 5} more.` : ""}\nReview subject context and the student's perspective before planning academic support.` };
+      }
+      if (/cohort|summary|concern|overview|overall/.test(normalized)) {
+        const high = students.filter(item => riskLevel(item) === "High risk").length;
+        const watch = students.filter(item => riskLevel(item) === "Watch").length;
+        const dataReview = students.filter(item => riskLevel(item) === "Needs review").length;
+        const placementGap = students.filter(item => Number.isFinite(item.cgpa) && Number.isFinite(item.placement) && item.cgpa >= 7.5 && item.placement < 55).length;
+        const lowAttendance = students.filter(item => Number.isFinite(item.attendance) && item.attendance < 75).length;
+        const reviewFirst = dataReview ? "Resolve missing-data records first, then discuss flagged cases with the relevant advisor." : "Discuss flagged cases with the relevant advisor and agree on a follow-up action.";
+        return { text: `Loaded cohort: ${students.length} profiles.\nOverall rules-based flags: ${high} High risk, ${watch} Watch, ${dataReview} Needs review.\nSignals to investigate: ${lowAttendance} profiles have attendance below 75%; ${placementGap} have CGPA ≥ 7.5 with placement readiness below 55%.\nSuggested review: ${reviewFirst} These counts describe this loaded dataset only.` };
+      }
+      return { text: "I can summarize this loaded cohort, list academic-support flags, find strong-academic/low-placement-readiness profiles, explain a named student's flags, or draft a supportive follow-up message. Try one of the suggested prompts." };
+    }
+    function askAssistant(question) {
+      const prompt = question.trim();
+      if (!prompt) return;
+      appendAssistantMessage(prompt, "user");
+      document.getElementById("assistantInput").value = "";
+      const answer = answerAssistant(prompt);
+      appendAssistantMessage(answer.text, "assistant", answer.draft || "");
+    }
+    function studentDetail(student) {
+      activeStudentId = student.id;
+      const level = riskLevel(student), signals = riskSignals(student), status = getInterventionStatus(student);
+      const suggestion = dataQualityIssues(student).length ? "Complete or verify the missing indicators before interpreting this profile. The current score uses only the available components." : student.attendance < 75 ? "Start with a supportive faculty check-in to understand attendance barriers, then agree on a short attendance plan." : student.placement < 55 ? "Offer a targeted aptitude or mock-interview session and connect the student with a placement mentor." : student.cgpa < 6.5 || student.backlogs ? "Coordinate an academic advising session and identify one subject-level support action." : "Recognize current progress and discuss a next-step learning or career opportunity.";
+      const drivers = scoreParts(student).map(part => `<div class="driver"><span>${part.label} <small>(${part.weight}%)</small></span><span class="driver-track"><i style="width:${part.value}%"></i></span><span class="driver-value">${Math.round(part.value)}</span></div>`).join("");
+      const reasons = signals.length ? signals.map(signal => `<div class="reason"><span>!</span><span>${signal}</span></div>`).join("") : `<div class="reason good-reason"><span>✓</span><span>No configured early-warning thresholds crossed.</span></div>`;
+      const missing = dataQualityIssues(student);
+      const missingMarkup = missing.length ? missing.map(issue => `<div class="reason"><span>?</span><span>${issue}; affected dimension needs review.</span></div>`).join("") : `<div class="reason good-reason"><span>✓</span><span>All score and risk inputs are present.</span></div>`;
+      const linkedFeedback = feedbackResponses.filter(item => item.studentId === student.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const feedbackMarkup = linkedFeedback.length ? linkedFeedback.slice(0, 3).map(item => `<div class="reason good-reason"><span>${item.rating}/5</span><span>${escapeHtml(item.topics.join(", ") || "No topics selected")}${item.requestContact ? " · requested advisor contact" : ""}${item.comment ? `<br>${escapeHtml(item.comment)}` : ""}</span></div>`).join("") : `<div class="reason good-reason"><span>i</span><span>No linked feedback submitted. Feedback never changes this student's score or risk flags.</span></div>`;
+      const display = (value, suffix = "") => Number.isFinite(value) ? `${value}${suffix}` : "Not supplied";
+      const academicRisk = academicRiskLevel(student), placementRisk = placementRiskLevel(student);
+      const sourceHistory = (student.sourceHistory || []).slice(-5).reverse();
+      const sourceMarkup = sourceHistory.length ? sourceHistory.map(entry => `<div class="reason good-reason"><span>↳</span><span>${escapeHtml(entry.category)} · ${escapeHtml(entry.file)} · ${entry.fields.map(escapeHtml).join(", ")} · ${new Date(entry.importedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span></div>`).join("") : `<div class="reason good-reason"><span>i</span><span>No uploaded source files are attached to this sample profile.</span></div>`;
+      const content = `<div class="detail-top"><div><div class="student-name">${escapeHtml(student.program)} · Year ${student.year}</div><div class="student-id" style="margin-top:5px">${escapeHtml(student.id)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="badge ${badgeClass(academicRisk)}">Academic: ${academicRisk}</span><span class="badge ${badgeClass(placementRisk)}">Placement: ${placementRisk}</span></div></div><div style="text-align:right"><div class="detail-score">${studentScore(student)}<small> / 100</small></div><span class="badge ${badgeClass(level)}">Overall: ${level}</span></div></div><div class="detail-stats"><div class="detail-stat"><span>CGPA</span><strong>${Number.isFinite(student.cgpa) ? `${student.cgpa.toFixed(1)} / 10` : "Not supplied"}</strong></div><div class="detail-stat"><span>Attendance</span><strong>${display(student.attendance, "%")}</strong></div><div class="detail-stat"><span>LMS completion</span><strong>${display(student.lms, "%")}</strong></div><div class="detail-stat"><span>Placement readiness</span><strong>${display(student.placement, "%")}</strong></div><div class="detail-stat"><span>Skills assessment</span><strong>${display(student.skills, "%")}</strong></div><div class="detail-stat"><span>Student satisfaction</span><strong>${display(student.satisfaction, "%")}</strong></div></div><div class="dialog-section-title">Score contributors · indicator values and nominal weights</div>${drivers}<div class="source-note">If an input is missing, its component is excluded and remaining weights are normalized across available components.</div><div class="dialog-section-title">Risk signals</div><div class="reason-list">${reasons}</div><div class="dialog-section-title">Data quality</div><div class="reason-list">${missingMarkup}</div><div class="dialog-section-title">Student feedback · support context only</div><div class="reason-list">${feedbackMarkup}</div><div class="dialog-section-title">Imported source provenance</div><div class="reason-list">${sourceMarkup}</div><div class="dialog-section-title">Suggested next step</div><div style="color:#5d6b65;font-size:12px;line-height:1.55">${suggestion}</div><div class="dialog-actions"><button class="button" id="closeDetailButton">Close</button><button class="button" id="askStudentCopilot">Ask Copilot</button><button class="button primary" id="detailContact" data-student="${escapeHtml(student.id)}" ${status === "Resolved" || status === "Contacted" ? "disabled" : ""}>${status === "Contacted" ? "Already contacted" : status === "Resolved" ? "Case resolved" : "Mark contacted"}</button></div>`;
+      openDialog(student.name, `${student.id} · ${segmentOf(student)}`, content);
+      document.getElementById("closeDetailButton").addEventListener("click", closeDialog);
+      document.getElementById("askStudentCopilot").addEventListener("click", () => { closeDialog(); openAssistant(student.id); });
+      document.getElementById("detailContact").addEventListener("click", () => updateQueue(student.id, "Contacted"));
+    }
+    function showHowTo() {
+      openDialog("Using AscentIQ", "A short guide for faculty and administrators", `<div class="how-list"><div class="how-step"><div><strong>Start with the overview</strong>Review cohort health, score trend and the risk distribution. The insight strip highlights one pattern worth investigating.</div></div><div class="how-step"><div><strong>Find the students behind a pattern</strong>Open the student roster and search by name, ID or program. Combine risk and segment filters, then sort by lowest score to prioritize review.</div></div><div class="how-step"><div><strong>Understand before acting</strong>Select any student to inspect score contributors, risk signals and a suggested support action. Scores are indicators for staff review, not decisions about students.</div></div><div class="how-step"><div><strong>Track a follow-up</strong>Mark a student contacted or resolve the case in the intervention queue. Changes persist in this browser, not on a server.</div></div><div class="how-step"><div><strong>Bring in a CSV</strong>In Data sources, import a file using the listed headers. IDs already in the sample are skipped. Export a filtered or complete roster from Students.</div></div></div><div class="formula" style="margin-top:18px"><h2>Score in one line</h2><p>40% academic + 20% attendance + 15% LMS + 10% engagement/skills/feedback + 15% placement readiness. A Watch or High risk flag means review the contributing signals and context with the student.</p></div><div class="dialog-actions"><button class="button primary" id="doneHow">Got it</button></div>`);
+      document.getElementById("doneHow").addEventListener("click", closeDialog);
+    }
+    function updateQueue(id, status) {
+      queueState[id] = status;
+      persistQueue();
+      renderKpis();
+      renderQueue();
+      closeDialog();
+      showToast(`${status === "Resolved" ? "Case resolved" : "Follow-up marked contacted"}.`);
+    }
+    function parseCsvGrid(text) {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let index = 0; index < text.length; index++) {
+        const char = text[index], next = text[index + 1];
+        if (char === '"' && quoted && next === '"') { field += '"'; index++; }
+        else if (char === '"') quoted = !quoted;
+        else if (char === "," && !quoted) { row.push(field.trim()); field = ""; }
+        else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") index++;
+          row.push(field.trim());
+          if (row.some(value => value !== "")) rows.push(row);
+          row = []; field = "";
+        } else field += char;
+      }
+      row.push(field.trim());
+      if (row.some(value => value !== "")) rows.push(row);
+      if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+      if (rows.length < 2) throw new Error("Each CSV needs a header and at least one data row.");
+      const headers = rows.shift().map((header, index) => (index === 0 ? header.replace(/^\uFEFF/, "") : header).trim());
+      if (headers.some(header => !header)) throw new Error("The CSV contains an empty column heading.");
+      const normalizedHeaders = headers.map(header => header.toLowerCase().replace(/[\s-]+/g, "_").replace(/[^a-z0-9_]/g, ""));
+      const records = rows.map((values, index) => {
+        if (values.length !== headers.length) throw new Error(`Row ${index + 2} has ${values.length} values; expected ${headers.length}.`);
+        return values;
+      });
+      return { headers, normalizedHeaders, records };
+    }
+    const sourceFields = {
+      Academic: ["cgpa", "backlogs"], Attendance: ["attendance"], LMS: ["lms"],
+      Engagement: ["engagement"], Placement: ["placement"], Skills: ["skills"], Feedback: []
+    };
+    const feedbackSourceFields = ["feedbackRating", "feedbackTopic", "feedbackComment"];
+    const columnAliases = {
+      id: ["id", "student_id", "studentid", "roll_no", "roll_number", "registration_number"],
+      name: ["name", "student_name", "fullname", "full_name"],
+      program: ["program", "course", "department", "branch"],
+      year: ["year", "study_year", "academic_year", "year_of_study"],
+      cgpa: ["cgpa", "gpa", "grade_point_average"], backlogs: ["backlogs", "backlog", "arrears"],
+      attendance: ["attendance", "attendance_percent", "attendance_percentage", "overall_attendance"],
+      lms: ["lms", "lms_completion", "assignment_completion", "completion_rate"],
+      engagement: ["engagement", "engagement_score", "participation", "participation_score"],
+      placement: ["placement", "placement_readiness", "aptitude_score", "placement_score"],
+      skills: ["skills", "skills_score", "technical_skills", "skill_assessment"],
+      satisfaction: ["satisfaction", "student_satisfaction"],
+      feedbackRating: ["rating", "feedback_rating", "student_rating"],
+      feedbackTopic: ["topic", "topics", "support_area", "support_topic"],
+      feedbackComment: ["comment", "feedback", "feedback_comment", "student_feedback"]
+    };
+    function guessColumn(headers, field) {
+      const aliases = columnAliases[field] || [field];
+      return headers.findIndex(header => aliases.includes(header));
+    }
+    function guessSource(name) {
+      const lower = name.toLowerCase();
+      if (/attend/.test(lower)) return "Attendance";
+      if (/lms|learn|assignment/.test(lower)) return "LMS";
+      if (/engage|event|club|hack/.test(lower)) return "Engagement";
+      if (/placement|aptitude|coding|mock/.test(lower)) return "Placement";
+      if (/skill/.test(lower)) return "Skills";
+      if (/feedback|satisfaction/.test(lower)) return "Feedback";
+      return "Academic";
+    }
+    function readCsvFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = parseCsvGrid(String(reader.result || ""));
+            resolve({ file, ...parsed, category: guessSource(file.name), mapping: {} });
+          } catch (error) { reject(new Error(`${file.name}: ${error.message}`)); }
+        };
+        reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+        reader.readAsText(file);
+      });
+    }
+    function handleSourceFiles(files) {
+      stagedSourceFiles = [];
+      document.getElementById("uploadOutcome").textContent = "";
+      document.getElementById("uploadActions").hidden = true;
+      const fileList = [...files];
+      if (!fileList.length) { renderSourceStage(); return; }
+      const invalid = fileList.filter(file => !file.name.toLowerCase().endsWith(".csv"));
+      const supported = fileList.filter(file => file.name.toLowerCase().endsWith(".csv"));
+      Promise.all(supported.map(readCsvFile)).then(results => {
+        stagedSourceFiles = results;
+        renderSourceStage();
+        document.getElementById("uploadActions").hidden = !results.length;
+        const invalidNote = invalid.length ? ` ${invalid.map(file => `${file.name}: XLSX is not enabled yet.`).join(" ")}` : "";
+        document.getElementById("uploadOutcome").textContent = `${results.length} CSV file${results.length === 1 ? "" : "s"} ready to map.${invalidNote}`;
+      }).catch(error => {
+        stagedSourceFiles = [];
+        renderSourceStage();
+        document.getElementById("uploadOutcome").innerHTML = `<span class="upload-errors">${escapeHtml(error.message)}</span>`;
+      }).finally(() => { document.getElementById("csvInput").value = ""; });
+    }
+    function columnOptions(source, field) {
+      const selected = source.mapping[field] ?? -1;
+      return `<option value="-1">Not mapped</option>${source.headers.map((header, index) => `<option value="${index}" ${selected === index ? "selected" : ""}>${escapeHtml(header)}</option>`).join("")}`;
+    }
+    function renderSourceStage() {
+      const stage = document.getElementById("uploadStage");
+      stage.innerHTML = stagedSourceFiles.map((source, sourceIndex) => {
+        const fields = ["id", "name", "program", "year", ...sourceFields[source.category], ...(source.category === "Feedback" ? feedbackSourceFields : [])];
+        for (const field of fields) if (!(field in source.mapping)) source.mapping[field] = guessColumn(source.normalizedHeaders, field);
+        const mapping = fields.map(field => `<label>${field === "id" ? "Student ID · required" : field}${field === "id" ? "" : " · optional"}<select class="control" data-source-index="${sourceIndex}" data-map-field="${field}">${columnOptions(source, field)}</select></label>`).join("");
+        const sample = source.records.slice(0, 3).map(values => `<tr>${values.map(value => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("");
+        return `<article class="upload-file"><div class="upload-file-head"><div class="upload-file-name">${escapeHtml(source.file.name)} · ${source.records.length} rows</div><label style="font-size:12px">Source <select class="control" data-source-index="${sourceIndex}" data-map-category>${Object.keys(sourceFields).map(category => `<option ${source.category === category ? "selected" : ""}>${category}</option>`).join("")}</select></label><button type="button" class="button small upload-file-remove" data-remove-source="${sourceIndex}">Remove</button></div><div class="upload-map-grid">${mapping}</div><div class="upload-preview"><table><thead><tr>${source.headers.map(header => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead><tbody>${sample}</tbody></table></div></article>`;
+      }).join("");
+    }
+    function mapStagedRow(source, values, rowNumber) {
+      const mapped = {};
+      for (const [field, index] of Object.entries(source.mapping)) {
+        if (index < 0 || values[index] === undefined || values[index].trim() === "") continue;
+        const raw = values[index].trim();
+        if (["id", "name", "program", "feedbackTopic", "feedbackComment"].includes(field)) mapped[field] = raw;
+        else {
+          const numeric = Number(raw.replace(/%$/, ""));
+          if (!Number.isFinite(numeric)) throw new Error(`${source.file.name}, row ${rowNumber}: ${field} must be numeric.`);
+          if (field === "feedbackRating" ? numeric < 1 || numeric > 5 : field === "cgpa" ? numeric < 0 || numeric > 10 : field === "backlogs" ? numeric < 0 || !Number.isInteger(numeric) : numeric < 0 || numeric > 100) throw new Error(`${source.file.name}, row ${rowNumber}: ${field} is out of range.`);
+          mapped[field] = numeric;
+        }
+      }
+      if (!mapped.id) throw new Error(`${source.file.name}, row ${rowNumber}: map a student ID for safe matching.`);
+      return mapped;
+    }
+    function confirmSourceImport() {
+      const updates = new Map(), newProfiles = new Map(), pending = [], stagedFeedback = [], seen = new Set();
+      try {
+        for (const source of stagedSourceFiles) {
+          const categoryFields = sourceFields[source.category];
+          for (let index = 0; index < source.records.length; index++) {
+            const mapped = mapStagedRow(source, source.records[index], index + 2);
+            const studentId = mapped.id.trim();
+            const normalizedId = studentId.toLowerCase();
+            const duplicateKey = `${normalizedId}|${source.category}`;
+            if (seen.has(duplicateKey)) {
+              pending.push({ file: source.file.name, id: studentId, category: source.category, reason: "Repeated student ID in the same source category" });
+              continue;
+            }
+            seen.add(duplicateKey);
+            let student = students.find(item => String(item.id).trim().toLowerCase() === normalizedId) || newProfiles.get(normalizedId);
+            if (!student) {
+              if (!mapped.name || !mapped.program || !Number.isInteger(mapped.year) || mapped.year < 1) {
+                pending.push({ file: source.file.name, id: studentId, category: source.category, reason: "No roster match; map name, program, and year to create a profile" });
+                continue;
+              }
+              student = { id: studentId, name: mapped.name, program: mapped.program, year: mapped.year, cgpa: null, attendance: null, lms: null, engagement: null, placement: null, skills: null, satisfaction: null, backlogs: null, sourceHistory: [] };
+              newProfiles.set(normalizedId, student);
+            }
+            const record = updates.get(normalizedId) || { student, values: {}, sources: [] };
+            if (source.category === "Feedback") {
+              if (!Number.isInteger(mapped.feedbackRating) || mapped.feedbackRating < 1 || mapped.feedbackRating > 5) {
+                pending.push({ file: source.file.name, id: studentId, category: source.category, reason: "Map a feedback rating from 1 to 5" });
+                continue;
+              }
+              const topics = mapped.feedbackTopic ? mapped.feedbackTopic.split(/[;|]/).map(topic => topic.trim()).filter(Boolean) : [];
+              const comment = mapped.feedbackComment || "";
+              stagedFeedback.push({ id: `FB-${Date.now()}-${index}-${stagedFeedback.length}`, studentId: student.id, anonymous: false, rating: mapped.feedbackRating, topics, comment, requestContact: false, createdAt: new Date().toISOString() });
+              record.sources.push({ category: source.category, file: source.file.name, importedAt: new Date().toISOString(), fields: feedbackSourceFields.filter(field => mapped[field] !== undefined) });
+              updates.set(normalizedId, record);
+              continue;
+            }
+            const acceptedFields = [];
+            for (const field of categoryFields) {
+              if (!Number.isFinite(mapped[field])) continue;
+              const proposed = Object.hasOwn(record.values, field) ? record.values[field] : student[field];
+              if (Number.isFinite(proposed) && proposed !== mapped[field]) {
+                pending.push({ file: source.file.name, id: studentId, category: source.category, reason: `Conflicting ${field} value; existing value retained` });
+                continue;
+              }
+              record.values[field] = mapped[field];
+              acceptedFields.push(field);
+            }
+            if (acceptedFields.length) record.sources.push({ category: source.category, file: source.file.name, importedAt: new Date().toISOString(), fields: acceptedFields });
+            if (Object.keys(record.values).length || record.sources.length) updates.set(normalizedId, record);
+          }
+        }
+        for (const student of newProfiles.values()) students.push(student);
+        for (const { student, values, sources } of updates.values()) {
+          Object.assign(student, values);
+          student.sourceHistory = [...(student.sourceHistory || []), ...sources];
+        }
+        feedbackResponses.push(...stagedFeedback);
+        if (stagedFeedback.length) persistFeedback();
+        renderAll();
+        const updatedRows = [...updates.values()].reduce((count, record) => count + record.sources.length, 0);
+        const pendingSummary = pending.length ? ` ${pending.length} row${pending.length === 1 ? "" : "s"} need faculty review: ${pending.slice(0, 4).map(row => `${row.id} (${row.category}: ${row.reason})`).join("; ")}${pending.length > 4 ? "; …" : ""}.` : "";
+        document.getElementById("uploadOutcome").textContent = `Imported ${updatedRows} source row${updatedRows === 1 ? "" : "s"} into ${updates.size} student profile${updates.size === 1 ? "" : "s"}; created ${newProfiles.size} complete-identity profile${newProfiles.size === 1 ? "" : "s"}.${pendingSummary}`;
+        stagedSourceFiles = [];
+        renderSourceStage();
+        document.getElementById("uploadActions").hidden = true;
+      } catch (error) {
+        document.getElementById("uploadOutcome").innerHTML = `<span class="upload-errors">${escapeHtml(error.message)} No rows were imported.</span>`;
+      }
+    }
+    function cancelSourceImport() {
+      stagedSourceFiles = [];
+      renderSourceStage();
+      document.getElementById("uploadActions").hidden = true;
+      document.getElementById("uploadOutcome").textContent = "Import cancelled. No student records were changed.";
+    }
+    function exportCsv() {
+      const rows = [["id", "name", "program", "year", "cgpa", "attendance", "lms", "engagement", "placement", "skills", "satisfaction", "backlogs", "success_score", "risk", "segment"]];
+      students.forEach(student => rows.push([student.id, student.name, student.program, student.year, student.cgpa, student.attendance, student.lms, student.engagement, student.placement, student.skills, student.satisfaction, student.backlogs, studentScore(student), riskLevel(student), segmentOf(student)]));
+      const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      link.download = "campus-signal-student-roster.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast("Student roster exported as CSV.");
+    }
+    function renderAll() {
+      renderKpis(); renderInsight(); renderRiskDistribution(); renderSegments(); renderPriorityTable(); renderStudentTable(); renderDataHealth(); renderSources();
+      if (document.getElementById("page-analytics").classList.contains("active")) renderAnalytics();
+      const identitySelect = document.getElementById("studentIdentity");
+      identitySelect.innerHTML = students.map(student => `<option value="${escapeHtml(student.id)}">${escapeHtml(student.name)}</option>`).join("");
+      if (students.some(student => student.id === selectedStudentId)) identitySelect.value = selectedStudentId;
+      renderFeedback();
+      if (currentRole === "student") renderStudentSelf();
+      if (document.getElementById("page-interventions").classList.contains("active")) renderQueue();
+    }
+
+    document.querySelectorAll(".nav-button").forEach(button => button.addEventListener("click", () => setPage(button.dataset.page)));
+    document.addEventListener("click", event => {
+      const navigation = event.target.closest("[data-navigate]");
+      if (navigation) setPage(navigation.dataset.navigate);
+      const segmentButton = event.target.closest("[data-segment]");
+      if (segmentButton) { setPage("students"); document.getElementById("segmentFilter").value = segmentButton.dataset.segment; renderStudentTable(); }
+      const scoreBandButton = event.target.closest("[data-score-band]");
+      if (scoreBandButton) {
+        setPage("students");
+        document.getElementById("studentSearch").value = "";
+        document.getElementById("riskFilter").value = "all";
+        document.getElementById("riskDimensionFilter").value = "all";
+        document.getElementById("dimensionRiskFilter").value = "all";
+        document.getElementById("segmentFilter").value = "all";
+        document.getElementById("scoreBandFilter").value = scoreBandButton.dataset.scoreBand;
+        renderStudentTable();
+      }
+      const riskCount = event.target.closest("[data-risk-dimension]");
+      if (riskCount) {
+        setPage("students");
+        document.getElementById("studentSearch").value = "";
+        document.getElementById("riskFilter").value = "all";
+        document.getElementById("scoreBandFilter").value = "all";
+        document.getElementById("segmentFilter").value = "all";
+        document.getElementById("riskDimensionFilter").value = riskCount.dataset.riskDimension;
+        document.getElementById("dimensionRiskFilter").value = riskCount.dataset.riskLevel;
+        renderStudentTable();
+      }
+      const studentTarget = event.target.closest("[data-student]");
+      if (studentTarget && !event.target.closest("[data-action]") && !event.target.closest("#detailContact")) {
+        const student = students.find(item => item.id === studentTarget.dataset.student);
+        if (student) studentDetail(student);
+      }
+      const action = event.target.closest("[data-action]");
+      if (action) updateQueue(action.dataset.student, action.dataset.action === "resolve" ? "Resolved" : "Contacted");
+    });
+    ["studentSearch", "riskFilter", "riskDimensionFilter", "dimensionRiskFilter", "segmentFilter", "sortFilter"].forEach(id => document.getElementById(id).addEventListener(id === "studentSearch" ? "input" : "change", renderStudentTable));
+    document.getElementById("queueFilter").addEventListener("change", renderQueue);
+    document.getElementById("analyticsProgramFilter").addEventListener("change", renderAnalytics);
+    document.getElementById("helpButton").addEventListener("click", showHowTo);
+    document.getElementById("overviewHelp").addEventListener("click", showHowTo);
+    document.getElementById("assistantOpen").addEventListener("click", () => openAssistant());
+    document.getElementById("assistantClose").addEventListener("click", closeAssistant);
+    document.getElementById("assistantBackdrop").addEventListener("click", closeAssistant);
+    document.querySelectorAll(".assistant-suggestion").forEach(button => button.addEventListener("click", () => askAssistant(button.dataset.prompt)));
+    document.getElementById("assistantForm").addEventListener("submit", event => {
+      event.preventDefault();
+      askAssistant(document.getElementById("assistantInput").value);
+    });
+    document.getElementById("feedbackForm").addEventListener("submit", submitFeedback);
+    document.getElementById("roleMode").addEventListener("change", event => setRole(event.target.value));
+    document.getElementById("studentIdentity").addEventListener("change", event => {
+      selectedStudentId = event.target.value;
+      const student = students.find(item => item.id === selectedStudentId);
+      if (student) {
+        document.querySelector(".profile-name").textContent = student.name;
+        renderStudentSelf();
+        renderFeedback();
+      }
+    });
+    document.getElementById("feedbackStudent").addEventListener("change", () => {
+      document.getElementById("feedbackContact").disabled = !document.getElementById("feedbackStudent").value;
+      if (!document.getElementById("feedbackStudent").value) document.getElementById("feedbackContact").checked = false;
+    });
+    document.getElementById("clearFeedback").addEventListener("click", () => {
+      if (!feedbackResponses.length || !window.confirm("Clear all feedback responses saved in this browser?")) return;
+      feedbackResponses.splice(0, feedbackResponses.length);
+      persistFeedback();
+      renderFeedback();
+      showToast("Local demo feedback cleared.");
+    });
+    document.getElementById("overviewAction").addEventListener("click", () => { setPage("students"); document.getElementById("riskFilter").value = "High risk"; renderStudentTable(); });
+    document.getElementById("closeDialog").addEventListener("click", closeDialog);
+    document.getElementById("modalOverlay").addEventListener("click", event => { if (event.target.id === "modalOverlay") closeDialog(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (document.getElementById("assistantPanel").classList.contains("open")) closeAssistant();
+        else closeDialog();
+      }
+    });
+    document.getElementById("exportButton").addEventListener("click", exportCsv);
+    document.getElementById("importButton").addEventListener("click", () => document.getElementById("csvInput").click());
+    document.getElementById("csvInput").addEventListener("change", event => handleSourceFiles(event.target.files));
+    document.getElementById("uploadStage").addEventListener("change", event => {
+      const index = Number(event.target.dataset.sourceIndex);
+      const source = stagedSourceFiles[index];
+      if (!source) return;
+      if (event.target.hasAttribute("data-map-category")) {
+        source.category = event.target.value;
+        renderSourceStage();
+      } else if (event.target.dataset.mapField) {
+        source.mapping[event.target.dataset.mapField] = Number(event.target.value);
+      }
+    });
+    document.getElementById("uploadStage").addEventListener("click", event => {
+      const remove = event.target.closest("[data-remove-source]");
+      if (!remove) return;
+      stagedSourceFiles.splice(Number(remove.dataset.removeSource), 1);
+      renderSourceStage();
+      document.getElementById("uploadActions").hidden = !stagedSourceFiles.length;
+    });
+    document.getElementById("confirmImport").addEventListener("click", confirmSourceImport);
+    document.getElementById("cancelImport").addEventListener("click", cancelSourceImport);
+    document.getElementById("uploadDrop").addEventListener("dragover", event => { event.preventDefault(); event.currentTarget.style.borderColor = "var(--green)"; });
+    document.getElementById("uploadDrop").addEventListener("dragleave", event => { event.currentTarget.style.borderColor = "#a8c2b2"; });
+    document.getElementById("uploadDrop").addEventListener("drop", event => { event.preventDefault(); event.currentTarget.style.borderColor = "#a8c2b2"; handleSourceFiles(event.dataTransfer.files); });
+    document.getElementById("syncButton").addEventListener("click", () => { renderDataHealth(); renderSources(); showToast("Local data quality recalculated. No external sources are connected."); });
+    renderAll();
+  </script>
+</body>
+</html>
