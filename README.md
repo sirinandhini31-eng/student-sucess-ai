@@ -62,7 +62,7 @@ student-success-ai/
 
 B.Tech Computer Science Student | Aspiring Software Developer
 
-- GitHub: [Visit My Profile](https://github.com/sirinandhni31-eng/)
+- GitHub: [Visit My Profile](https://github.com/sirinandhini31-eng)
 - Interests: Software Development, Artificial Intelligence, Machine Learning & Problem Solving.
 
 ---
